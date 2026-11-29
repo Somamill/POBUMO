@@ -2,20 +2,12 @@
 
 **Pop. Match. Boom.** Pronounced **po-BOO-mo**.
 
-An original portrait-first 3D match-three game for iOS and Android. Swipe neighboring candies to match three. Cascades multiply the score and charge **BOOM**, which clears a 3 × 3 area chosen by the player. The first playable board has a 2,100-point target and 24 moves.
+An original portrait-first 3D match-three game for iOS and Android. Swipe neighboring candies to match three, watch cascades multiply the score, and charge **BOOM** to clear a 3 × 3 area. The first board gives you 24 moves to reach 2,100 points.
 
-## Run locally
+## Unity development
 
-Open `project.godot` in [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/) and press **F6** with the board scene open or **F5** from any scene. The editor preview also accepts mouse drags or two adjacent clicks. The project uses GDScript and the Mobile renderer.
+Open `Unity/` with Unity **6.3 LTS (6000.3.29f1)**. Run `scripts/unity setup` once, then open the Board scene and press Play. The [Unity setup guide](docs/unity.md) covers editor and mobile modules, device builds, and low-output background checks.
 
-```sh
-godot --headless --editor --import --quit
-godot --headless --script res://tools/check.gd
-```
-
-- `game/board_model.gd` handles seeded boards, matching, gravity, and refills.
-- `game/board_view.gd` handles 3D candy meshes, the touch interface, animations, and scoring.
-- `assets/brand/` holds the prototype app icon.
-- [Mobile build and production plan](docs/mobile.md) covers export and the path to a device-tested vertical slice.
+The root Godot project is the original gameplay prototype. See [its mobile notes](docs/mobile.md) for the prototype setup.
 
 Store working title **Pobumo — Candy Match**. App Store name acceptance and trademark clearance are pending.

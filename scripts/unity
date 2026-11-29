@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+project="$repo/Unity"
+version="$(awk '/^m_EditorVersion:/{print $2; exit}' "$project/ProjectSettings/ProjectVersion.txt")"
+editor="${POBUMO_UNITY_EDITOR:-/Applications/Unity/Hub/Editor/$version/Unity.app/Contents/MacOS/Unity}"
+action="${1:-check}"
+target_args=()
+
+case "$action" in
+  doctor|setup|check|android|ios) ;;
+  *) printf 'Usage: scripts/unity {doctor|setup|check|android|ios}\n' >&2; exit 64 ;;
+esac
+
+if [[ ! -x "$editor" ]]; then
+  printf 'MISSING Unity %s. See docs/unity.md or set POBUMO_UNITY_EDITOR.\n' "$version" >&2
+  exit 69
+fi
+
+if [[ "$action" == doctor ]]; then
+  printf 'FOUND Unity %s: %s\n' "$version" "$editor"
+  playback="$(dirname "$editor")/../PlaybackEngines"
+  for module in AndroidPlayer iOSSupport; do
+    if [[ -d "$playback/$module" ]]; then
+      printf 'FOUND %s\n' "$module"
+    else
+      printf 'MISSING %s\n' "$module"
+    fi
+  done
+  if xcode-select -p >/dev/null 2>&1; then printf 'FOUND Xcode developer tools\n'; fi
+  exit 0
+fi
+
+case "$action" in
+  setup) method=Setup ;;
+  check) method=Check ;;
+  android) method=BuildAndroid; target_args=(-buildTarget Android) ;;
+  ios) method=BuildIOS; target_args=(-buildTarget iOS) ;;
+esac
+
+logs="${POBUMO_UNITY_LOG_DIR:-$project/Logs/pobumo}"
+mkdir -p "$logs"
+log="$(mktemp "$logs/$action.XXXXXXXX")"
+printf 'RUN %s (log: %s)\n' "$action" "$log"
+code=0
+"$editor" -batchmode -nographics -quit -projectPath "$project" ${target_args[@]+"${target_args[@]}"} \
+  -executeMethod "Pobumo.Editor.ProjectTasks.$method" -logFile "$log" > "$log.stdio" 2>&1 || code=$?
+if [[ "$code" -eq 0 ]] && grep -F 'POBUMO_OK ' "$log" | tail -n 1; then
+  exit 0
+fi
+
+printf 'FAIL %s (exit %s). Log: %s\n' "$action" "$code" "$log" >&2
+{ grep -E -i 'error [A-Z]+[0-9]+|exception|licens|aborting batchmode|another unity instance|POBUMO' \
+  "$log" "$log.stdio" || true; } | tail -n 16 | cut -c 1-800 >&2
+if [[ "$code" -eq 0 ]]; then code=1; fi
+exit "$code"

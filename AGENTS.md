@@ -1,6 +1,6 @@
 # POBUMO
 
-Unity 6.3 LTS with URP. The active project is `Unity/`. The root Godot files are the original prototype and reference for mechanics.
+The Unity 6.3 LTS project uses URP and lives in `Unity/`.
 
 - Read the relevant files under `Unity/Assets/POBUMO/`. Use `rg` and target exact paths. Avoid recursively scanning `Unity/Library`, `Unity/Logs`, or builds.
 - Run `scripts/unity doctor` to locate the editor and `scripts/unity-rules` for a fast board-only check. Run `scripts/unity check` to verify editor import and compilation. Use `scripts/unity setup` once per checkout. Close that checkout in the graphical editor before running batch commands.

@@ -1,20 +1,19 @@
 <p align="center">
-  <img src="Unity/Assets/POBUMO/Branding/AppIcon.png" alt="POBUMO's smiling candy twister and orbiting gummies" width="192">
+  <img src="Unity/Assets/POBUMO/Branding/AppIcon.png" width="224" alt="POBUMO's smiling candy twister surrounded by glossy gummies">
 </p>
 
 <h1 align="center">POBUMO · ポブモ</h1>
 <p align="center"><strong>Pop. Match. Boom.</strong></p>
-<p align="center">An original 3D match-three game for iOS and Android</p>
+<p align="center">A 3D match-three game for iPhone and Android</p>
+<p align="center"><a href="#play-the-prototype">Play the prototype</a> · <a href="docs/unity.md">Mobile build guide</a> · <a href="https://github.com/Somamill/dot-agent-toolsuite/blob/main/docs/UNITY_MOBILE.md">Mac toolchain</a></p>
 
-Swipe to match candies and set off cascades. Each match charges **BOOM**, a blast that clears a 3 × 3 area you choose. In the first level, reach 2,100 points in 24 moves.
+Swipe to swap candies. Match three to start a cascade and charge **BOOM**, a blast that clears any 3 × 3 area you choose. The prototype level gives you **24 moves** to reach **2,100 points**.
 
-| Engine | Platforms | Status |
-| --- | --- | --- |
-| Unity 6.3 LTS · URP | iOS · Android | Playable prototype |
+## Play the prototype
 
-## Develop
+Install Unity **6000.3.29f1** with iOS and Android build support. Open `Unity/` in Unity Hub, choose **POBUMO → Set up mobile project**, then open the **Board** scene and press Play.
 
-Install Unity **6000.3.29f1** with iOS and Android build support. From the repository root:
+For a background setup, run these commands from the repository root with the graphical editor closed:
 
 ```sh
 scripts/unity doctor
@@ -22,10 +21,11 @@ scripts/unity setup
 scripts/unity check
 ```
 
-Open `Unity/` and play the Board scene. See the [Unity guide](docs/unity.md) for mobile builds and the [dot. Unity mobile profile](https://github.com/Somamill/dot-agent-toolsuite/blob/main/docs/UNITY_MOBILE.md) for a repeatable Mac setup.
+| Platform | Development output |
+| --- | --- |
+| Android | `scripts/unity android` builds an ARM64 APK. |
+| iOS | `scripts/unity ios` exports an Xcode project. |
 
 ## Developers
 
-**Max Miller** and **[Bill Hua](https://github.com/billhua1999)**
-
-Pronounced **po-BOO-mo**.
+**Max Miller** and **[Bill Hua](https://github.com/billhua1999)**.

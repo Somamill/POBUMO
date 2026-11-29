@@ -11,6 +11,7 @@ The project pins **Unity 6000.3.29f1** (6.3 LTS) and **URP 17.3.0**. On this Mac
 
 | Command | Result |
 |---|---|
+| `scripts/unity-rules` | Compiles and tests the board rules with Unity’s bundled C# compiler. It runs without opening the editor or validating a scene. |
 | `scripts/unity check` | Imports and compiles the project, then checks 100 seeded boards and scene import. |
 | `scripts/unity android` | Builds an ARM64 development APK in `Unity/Build/Android/`. Run setup first. |
 | `scripts/unity ios` | Exports a development Xcode project in `Unity/Build/iOS/`. Run setup first. |

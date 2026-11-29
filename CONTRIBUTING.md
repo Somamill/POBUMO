@@ -4,7 +4,7 @@ Open the [dot. Mac tooling profile](https://github.com/Somamill/dot-agent-toolsu
 
 > Read the dot. Unity Mobile tooling profile, then POBUMO's AGENTS.md and PROJECT_CONTEXT.md. Compare the profile and repo pins with this Mac. Install the missing required tools from their official sources. Run doctor, setup and check in the background. Reuse an available iPhone simulator when testing iOS. Report exact checks and anything blocked by licensing, signing, hardware, or permissions.
 
-Use one Unity job per checkout. Keep logs local and report the exit code plus relevant failure lines. Run `scripts/unity check` before opening a pull request. For visible changes, capture the relevant native flow and state which device or simulator produced it. Keep tokens, signing files, user data, and build caches local.
+Use one Unity job per checkout. Keep logs local and report the exit code plus relevant failure lines. Run `scripts/unity-rules` for fast feedback on game rules, then `scripts/unity check` before opening a pull request. For visible changes, capture the relevant native flow and state which device or simulator produced it. Keep tokens, signing files, user data, and build caches local.
 
 ## Versioning and releases
 

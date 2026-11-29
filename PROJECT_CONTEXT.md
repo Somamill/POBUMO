@@ -6,7 +6,7 @@ POBUMO is a portrait 3D match-three game for iOS and Android. The game owns its 
 
 | Area | Source | Check |
 | --- | --- | --- |
-| Board rules | `Unity/Assets/POBUMO/Runtime/Board.cs` | `scripts/unity check` |
+| Board rules | `Unity/Assets/POBUMO/Runtime/Board.cs` | `scripts/unity-rules` |
 | Presentation and touch input | `Unity/Assets/POBUMO/Runtime/CandyGame.cs` and the Board scene | Simulator or physical-phone play and capture |
 | URP and platform builds | `Unity/Assets/POBUMO/Editor/ProjectTasks.cs` | `scripts/unity setup`, then the platform build |
 | Existing iOS simulators | `scripts/ios-sim` | Select one available simulator by ID and run a launch smoke check |

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+version="$(awk '/^m_EditorVersion:/{print $2; exit}' "$repo/Unity/ProjectSettings/ProjectVersion.txt")"
+editor="${POBUMO_UNITY_EDITOR:-/Applications/Unity/Hub/Editor/$version/Unity.app/Contents/MacOS/Unity}"
+scripting="$(dirname -- "$editor")/../Resources/Scripting"
+runtime="$scripting/NetCoreRuntime"
+compiler="$scripting/DotNetSdkRoslyn/csc.dll"
+if [[ ! -x "$runtime/dotnet" || ! -f "$compiler" ]]; then
+  printf 'MISSING Unity %s bundled C# compiler. Run scripts/unity doctor.\n' "$version" >&2
+  exit 69
+fi
+
+scratch="$(mktemp -d "${TMPDIR:-/tmp}/pobumo-rules.XXXXXXXX")"
+trap 'rm -rf -- "$scratch"' EXIT
+export DOTNET_CLI_HOME="$scratch"
+framework="$("$runtime/dotnet" --list-runtimes | awk '$1 == "Microsoft.NETCore.App" { found = $2 } END { if (!found) exit 1; print found }')"
+libs="$runtime/shared/Microsoft.NETCore.App/$framework"
+printf '{"runtimeOptions":{"framework":{"name":"Microsoft.NETCore.App","version":"%s"}}}\n' "$framework" > "$scratch/Checks.runtimeconfig.json"
+
+cat > "$scratch/Main.cs" <<'CS'
+using System;
+using Pobumo.Editor;
+static class MainProgram
+{
+    static void Main()
+    {
+        BoardChecks.Run();
+        Console.WriteLine("PASS: 100 seeded boards, legal swaps, matches, refills and BOOM");
+    }
+}
+CS
+assets="$repo/Unity/Assets/POBUMO"
+{
+  printf -- '-nologo\n-nostdlib+\n-target:exe\n-out:"%s/Checks.dll"\n' "$scratch"
+  for library in "$libs"/*.dll; do printf -- '-r:"%s"\n' "$library"; done
+  printf '"%s"\n' "$assets/Runtime/Board.cs" "$assets/Editor/BoardChecks.cs" "$scratch/Main.cs"
+} > "$scratch/compile.rsp"
+"$runtime/dotnet" "$compiler" "@$scratch/compile.rsp"
+"$runtime/dotnet" "$scratch/Checks.dll"

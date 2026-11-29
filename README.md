@@ -11,3 +11,8 @@ Open `Unity/` with Unity **6.3 LTS (6000.3.29f1)**. Run `scripts/unity setup` on
 The root Godot project is the original gameplay prototype. See [its mobile notes](docs/mobile.md) for the prototype setup.
 
 Store working title **Pobumo — Candy Match**. App Store name acceptance and trademark clearance are pending.
+
+## Developers
+
+- Max Miller
+- [Bill Hua](https://github.com/billhua1999), co-developer

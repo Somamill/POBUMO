@@ -67,6 +67,7 @@ namespace Pobumo.Editor
             Debug.Log("POBUMO_OK setup: URP, portrait, Android ARM64, iPhone");
         }
 
+        [MenuItem("POBUMO/Verify board and scene")]
         public static void Check()
         {
             BoardChecks.Run();
@@ -74,8 +75,11 @@ namespace Pobumo.Editor
             Debug.Log("POBUMO_OK check: 100 seeded boards, swaps, matches, gravity, BOOM, scene import");
         }
 
+        [MenuItem("POBUMO/Build Android development APK")]
         public static void BuildAndroid() => Build(BuildTarget.Android, "Build/Android/POBUMO.apk");
+        [MenuItem("POBUMO/Export iOS device project")]
         public static void BuildIOS() => BuildIOSFor(iOSSdkVersion.DeviceSDK, "Build/iOS");
+        [MenuItem("POBUMO/Export iOS simulator project")]
         public static void BuildIOSSimulator() => BuildIOSFor(iOSSdkVersion.SimulatorSDK, "Build/iOSSimulator");
 
         static void BuildIOSFor(iOSSdkVersion sdk, string path)

@@ -1,0 +1,10 @@
+.godot/
+build/
+.export-credentials.cfg
+export_credentials.cfg
+.DS_Store
+*.keystore
+*.jks
+*.p12
+*.p8
+*.mobileprovision

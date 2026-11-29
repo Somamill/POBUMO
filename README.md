@@ -27,3 +27,8 @@ Open `Unity/` and the Board scene for playtesting. For background builds and exi
 [Project context](PROJECT_CONTEXT.md) · [Changelog](CHANGELOG.md) · [dot. toolsuite](https://github.com/Somamill/dot-agent-toolsuite)
 
 Store working title **Pobumo — Candy Match**. App Store name acceptance and trademark clearance are pending.
+
+## Developers
+
+- Max Miller
+- [Bill Hua](https://github.com/billhua1999), co-developer

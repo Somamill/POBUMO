@@ -27,7 +27,8 @@ static class MainProgram
     static void Main()
     {
         BoardChecks.Run();
-        Console.WriteLine("PASS: 100 seeded boards, legal swaps, matches, refills and BOOM");
+        BoardChecks.RunProgression();
+        Console.WriteLine("PASS: 100 seeded boards, legal swaps, matches, refills, BOOM, economy and 10,006 clears");
     }
 }
 CS
@@ -35,7 +36,7 @@ assets="$repo/Unity/Assets/POBUMO"
 {
   printf -- '-nologo\n-nostdlib+\n-target:exe\n-out:"%s/Checks.dll"\n' "$scratch"
   for library in "$libs"/*.dll; do printf -- '-r:"%s"\n' "$library"; done
-  printf '"%s"\n' "$assets/Runtime/Board.cs" "$assets/Editor/BoardChecks.cs" "$scratch/Main.cs"
+  printf '"%s"\n' "$assets/Runtime/Board.cs" "$assets/Runtime/PlayerProgress.cs" "$assets/Editor/BoardChecks.cs" "$scratch/Main.cs"
 } > "$scratch/compile.rsp"
 "$runtime/dotnet" "$compiler" "@$scratch/compile.rsp"
 "$runtime/dotnet" "$scratch/Checks.dll"

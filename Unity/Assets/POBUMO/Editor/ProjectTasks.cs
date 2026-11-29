@@ -72,6 +72,7 @@ namespace Pobumo.Editor
         public static void Check()
         {
             BoardChecks.Run();
+            BoardChecks.RunProgression();
             Require(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null, "Board scene did not import.");
             Debug.Log("POBUMO_OK check: 100 seeded boards, swaps, matches, gravity, BOOM, scene import");
         }
@@ -120,6 +121,11 @@ namespace Pobumo.Editor
         {
             const string path = "Assets/POBUMO/Branding/AppIcon.png";
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (icon == null)
+            {
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
             Require(icon != null, "POBUMO app icon did not import.");
 
             foreach (var target in new[] { NamedBuildTarget.iOS, NamedBuildTarget.Android })

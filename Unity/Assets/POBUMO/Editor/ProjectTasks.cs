@@ -121,6 +121,11 @@ namespace Pobumo.Editor
         {
             const string path = "Assets/POBUMO/Branding/AppIcon.png";
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (icon == null)
+            {
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
             Require(icon != null, "POBUMO app icon did not import.");
 
             foreach (var target in new[] { NamedBuildTarget.iOS, NamedBuildTarget.Android })

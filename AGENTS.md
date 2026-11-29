@@ -16,6 +16,10 @@ Keep Coins earned by playing and Gems reserved for native purchases. The permane
 
 Use the [beta and release goals](docs/product.md#beta-and-release-goals) when planning work on saves, cosmetics, Candy Pass, audience and privacy, localization, or store builds.
 
+Use Clash Royale as a reference for readability at phone size. Prioritize clear silhouettes, large controls, and restrained effects while using original POBUMO art and layout.
+
 ## Contributor setup
 
 Follow [CONTRIBUTING.md](CONTRIBUTING.md) and keep [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) current. Use the dot. toolkit's public Unity mobile profile for host parity. Verify before making visual or device claims. During routine development run one heavy job at a time. Reuse an existing suitable simulator and select it explicitly. GitHub Actions and store publication require separate owner authorization.
+
+In Codex, use Unity's official Codex plugin and the relevant Unity guidance alongside the pinned CLI and project wrappers.

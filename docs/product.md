@@ -23,6 +23,8 @@ Core progression stays free. Use clear prices and direct choices. Omit paid powe
 
 Use a blue-and-pink palette with bright candies, glossy 3D materials, readable contrast, and rounded navigation. Preserve portrait safe areas and separate candy shapes enough to identify them without relying on color. Play, Pass, and Shop stay visible. Verify on small and large phones, including touch areas and text sizing.
 
+Use Clash Royale as a visual clarity reference. Aim for bold silhouettes, clear separation between pieces and the board, focused lighting, and effects that leave the next move easy to read. Use original POBUMO candy shapes, characters, interface, and animations. Check the board at actual phone size with young players and older adults.
+
 Use installed Blender in background mode for original animation. Keep the editable Blender scene and source script alongside the associated Unity asset. The first BOOM and victory animation uses 12 pre-rendered frames from [CandyBurst.blend](../art/CandyBurst.blend). The atlas keeps playback inexpensive on phones.
 
 ## Beta and release goals

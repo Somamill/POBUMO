@@ -24,6 +24,8 @@ Xcode handles iPhone signing and installation. Before store release, verify both
 
 Use the iOS Simulator runtime already installed with Xcode.
 
+On Apple Silicon, set the iOS Player settings to **Simulator SDK** and choose **ARM64** for **Simulator Architecture**. You can then switch the SDK back to **Device SDK** for normal development. The simulator export selects Simulator SDK during the build and restores the previous SDK afterward.
+
 ```sh
 xcrun simctl list devices available
 scripts/ios-sim YOUR_EXISTING_IPHONE_UDID

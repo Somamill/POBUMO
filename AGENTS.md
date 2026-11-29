@@ -14,6 +14,8 @@ Read [the product brief](docs/product.md) before changing gameplay, presentation
 
 Keep Coins earned by playing and Gems reserved for native purchases. The permanent Candy Pass advances by playing, with a free track and an optional cosmetic premium track. Production purchases require an adult flow and verified native transactions. Keep the editor economy separate from production. Never tie core moves, difficulty, or retries to payment.
 
+Use the [beta and release goals](docs/product.md#beta-and-release-goals) when planning work on saves, cosmetics, Candy Pass, audience and privacy, localization, or store builds.
+
 ## Contributor setup
 
 Follow [CONTRIBUTING.md](CONTRIBUTING.md) and keep [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) current. Use the dot. toolkit's public Unity mobile profile for host parity. Verify before making visual or device claims. During routine development run one heavy job at a time. Reuse an existing suitable simulator and select it explicitly. GitHub Actions and store publication require separate owner authorization.

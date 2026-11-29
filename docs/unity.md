@@ -18,3 +18,14 @@ The project pins **Unity 6000.3.29f1** (6.3 LTS) and **URP 17.3.0**. On this Mac
 The wrapper uses headless batch mode and defaults to quiet output. Give each background job its own Unity checkout when concurrent Unity runs are needed. The Unity import cache remains reusable between runs. Full logs stay in `Unity/Logs/pobumo/`. Set `POBUMO_UNITY_EDITOR` for a nonstandard install or `POBUMO_UNITY_LOG_DIR` to redirect logs. Unity licensing still applies to batch mode.
 
 Xcode handles iPhone signing and installation. Before store release, verify both stores' current SDK and signing requirements, use the final icon, and profile animations and touch behavior on physical phones.
+
+## Reuse an iPhone simulator
+
+Use the iOS Simulator runtime already installed with Xcode.
+
+```sh
+xcrun simctl list devices available
+scripts/ios-sim YOUR_EXISTING_IPHONE_UDID
+```
+
+The command exports a simulator-specific Xcode project, builds without device signing, and installs and launches on the selected existing simulator. It keeps the device Xcode export separate and does not create or erase simulators. Use `scripts/unity ios-sim` for the export alone. A simulator launch is a smoke check. Touch feel, haptics, and performance still require a physical phone.

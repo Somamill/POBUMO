@@ -108,7 +108,22 @@ namespace Pobumo.Editor
         }
 
         public static void BuildAndroid() => Build(BuildTarget.Android, "Build/Android/POBUMO.apk");
-        public static void BuildIOS() => Build(BuildTarget.iOS, "Build/iOS");
+        public static void BuildIOS() => BuildIOSFor(iOSSdkVersion.DeviceSDK, "Build/iOS");
+        public static void BuildIOSSimulator() => BuildIOSFor(iOSSdkVersion.SimulatorSDK, "Build/iOSSimulator");
+
+        static void BuildIOSFor(iOSSdkVersion sdk, string path)
+        {
+            var previousSdk = PlayerSettings.iOS.sdkVersion;
+            try
+            {
+                PlayerSettings.iOS.sdkVersion = sdk;
+                Build(BuildTarget.iOS, path);
+            }
+            finally
+            {
+                PlayerSettings.iOS.sdkVersion = previousSdk;
+            }
+        }
 
         static void Build(BuildTarget target, string path)
         {

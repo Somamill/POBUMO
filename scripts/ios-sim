@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ $# -ne 1 || ! "$1" =~ ^[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}$ ]]; then
+  printf 'Usage: scripts/ios-sim <existing iPhone simulator UDID>\nList devices: xcrun simctl list devices available\n' >&2
+  exit 64
+fi
+udid="$1"
+device_state="$(xcrun simctl list devices available -j | jq -er --arg id "$udid" '
+  .devices | to_entries[] | select(.key | contains(".iOS-")) | .value[]
+  | select(.udid == $id and .isAvailable and (.deviceTypeIdentifier | startswith("com.apple.CoreSimulator.SimDeviceType.iPhone")))
+  | .state')"
+"$repo/scripts/unity" ios-sim
+build="$repo/Unity/Build/iOSSimulator"
+logs="$repo/Unity/Logs/pobumo"
+log="$(mktemp "$logs/xcode-simulator.XXXXXXXX")"
+printf 'RUN Xcode simulator build (log: %s)\n' "$log"
+if ! xcodebuild -project "$build/Unity-iPhone.xcodeproj" -scheme Unity-iPhone \
+  -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$udid" \
+  -derivedDataPath "$build/DerivedData" CODE_SIGNING_ALLOWED=NO build > "$log" 2>&1; then
+  { grep -E 'error:|BUILD FAILED' "$log" || true; } | tail -n 16 >&2
+  exit 1
+fi
+app="$(find "$build/DerivedData/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' -print -quit)"
+[[ -n "$app" ]] || { printf 'FAIL Xcode did not produce an app.\n' >&2; exit 1; }
+bundle_id="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")"
+if [[ "$device_state" == 'Shutdown' ]]; then xcrun simctl boot "$udid"; fi
+xcrun simctl bootstatus "$udid" -b > "$log.boot" 2>&1
+xcrun simctl install "$udid" "$app"
+xcrun simctl launch "$udid" "$bundle_id"

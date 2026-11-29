@@ -72,6 +72,7 @@ namespace Pobumo.Editor
         public static void Check()
         {
             BoardChecks.Run();
+            BoardChecks.RunProgression();
             Require(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null, "Board scene did not import.");
             Debug.Log("POBUMO_OK check: 100 seeded boards, swaps, matches, gravity, BOOM, scene import");
         }

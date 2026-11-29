@@ -6,9 +6,9 @@ using UnityEngine.UI;
 
 namespace Pobumo
 {
-    public sealed class CandyGame : MonoBehaviour
+    public sealed partial class CandyGame : MonoBehaviour
     {
-        const int ScoreGoal = 2100, MoveLimit = 24, BoomGoal = 18;
+        const int BoomGoal = 18;
         readonly Color[] palette = {
             new Color32(255, 101, 167, 255), new Color32(255, 198, 90, 255),
             new Color32(73, 239, 224, 255), new Color32(166, 145, 255, 255),
@@ -28,14 +28,18 @@ namespace Pobumo
         readonly List<Material> materials = new List<Material>();
         Board board;
         Camera view;
-        Text progress, status, actionText;
+        Text progress, scoreText, status, actionText;
+        Transform selection;
+        int selected = -1;
+        long playedLevel;
+        int scoreGoal;
         Button action;
         RectTransform safeHud;
         Rect safeArea;
         Vector2 startPosition;
         int pressed = -1, activeFinger = -1, score, moves, charge;
         bool busy, armed;
-        bool Done => moves == 0 || score >= ScoreGoal;
+        bool Done => moves == 0 || score >= scoreGoal;
 
         void Awake()
         {
@@ -46,6 +50,7 @@ namespace Pobumo
                 enabled = false;
                 return;
             }
+            LoadProfile();
             BuildWorld();
             BuildHud();
             ResetBoard();
@@ -89,7 +94,7 @@ namespace Pobumo
 
         void Begin(Vector2 pointer)
         {
-            if (busy || Done)
+            if (busy || Done || menu != null)
                 return;
             startPosition = pointer;
             Vector3 world = view.ScreenToWorldPoint(new Vector3(pointer.x, pointer.y, 14));
@@ -102,19 +107,33 @@ namespace Pobumo
         {
             int cell = pressed;
             pressed = -1;
-            if (cell < 0 || busy || Done)
+            if (cell < 0 || busy || Done || menu != null)
                 return;
             if (armed)
             {
                 armed = false;
                 charge = 0;
+                PlayBurst(cell);
                 StartCoroutine(Resolve(board.Burst(cell), true));
                 return;
             }
 
             Vector2 swipe = pointer - startPosition;
             if (swipe.magnitude < Mathf.Max(15, Screen.width * .035f))
+            {
+                if (selected == cell)
+                    Deselect();
+                else if (selected >= 0 && Mathf.Abs(selected % Board.Width - cell % Board.Width) +
+                    Mathf.Abs(selected / Board.Width - cell / Board.Width) == 1)
+                    StartCoroutine(Swap(selected, cell));
+                else
+                {
+                    selected = cell;
+                    selection.position = Position(cell) + Vector3.forward * .43f;
+                    selection.gameObject.SetActive(true);
+                }
                 return;
+            }
             int x = cell % Board.Width, y = cell / Board.Width;
             if (Mathf.Abs(swipe.x) > Mathf.Abs(swipe.y))
                 x += swipe.x > 0 ? 1 : -1;
@@ -124,8 +143,15 @@ namespace Pobumo
                 StartCoroutine(Swap(cell, Board.Index(x, y)));
         }
 
+        void Deselect()
+        {
+            selected = -1;
+            selection.gameObject.SetActive(false);
+        }
+
         IEnumerator Swap(int first, int second)
         {
+            Deselect();
             busy = true;
             Refresh("Matching…");
             bool valid = board.TrySwap(first, second, out List<int> cleared);
@@ -196,10 +222,17 @@ namespace Pobumo
             }
 
             busy = false;
-            if (score >= ScoreGoal)
-                Refresh("Goal reached!");
+            if (score >= scoreGoal)
+            {
+                long rank = profile.Rank;
+                int reward = profile.Complete(playedLevel);
+                SaveProfile();
+                UpdateTheme();
+                PlayBurst();
+                Refresh(profile.Rank > rank ? $"Rank up! +{reward} coins" : $"Sweet! +{reward} coins");
+            }
             else if (moves == 0)
-                Refresh("Out of moves. Try a new board.");
+                Refresh("Out of moves. Try this level again.");
             else if (!board.HasMove())
             {
                 board.Reshuffle();
@@ -222,12 +255,15 @@ namespace Pobumo
 
         void ResetBoard()
         {
-            board = new Board(System.Environment.TickCount);
+            playedLevel = profile.level;
+            scoreGoal = profile.ScoreGoal;
+            board = new Board(profile.Seed);
             score = charge = 0;
-            moves = MoveLimit;
+            moves = profile.MoveLimit;
+            Deselect();
             armed = busy = false;
             SpawnPieces();
-            Refresh("Swipe a candy to match three.");
+            Refresh("Swipe or tap two neighbors to match.");
         }
 
         void SpawnPieces()
@@ -257,7 +293,7 @@ namespace Pobumo
             view.orthographic = true;
             view.orthographicSize = 8.2f;
             view.clearFlags = CameraClearFlags.SolidColor;
-            view.backgroundColor = new Color32(13, 7, 32, 255);
+            UpdateTheme();
             var key = new GameObject("Candy key light").AddComponent<Light>();
             key.type = LightType.Directional;
             key.transform.rotation = Quaternion.Euler(36, -28, 0);
@@ -266,10 +302,13 @@ namespace Pobumo
             RenderSettings.ambientLight = new Color(.64f, .59f, .74f);
             foreach (Color color in palette)
                 MaterialFor(color, .73f);
-            Material dark = MaterialFor(new Color32(56, 34, 98, 255), .25f);
-            Material light = MaterialFor(new Color32(69, 43, 117, 255), .25f);
+            Material dark = MaterialFor(new Color32(36, 67, 143, 255), .25f);
+            Material light = MaterialFor(new Color32(47, 83, 163, 255), .25f);
             Primitive(PrimitiveType.Cube, new Vector3(0, 0, .68f), new Vector3(7.38f, 8.38f, .2f),
-                MaterialFor(new Color32(40, 23, 77, 255), .2f));
+                MaterialFor(new Color32(214, 112, 193, 255), .2f));
+            selection = Primitive(PrimitiveType.Cube, Vector3.zero, new Vector3(.92f, .92f, .08f),
+                MaterialFor(Pink, .45f));
+            Deselect();
             for (int y = 0; y < Board.Height; y++)
             for (int x = 0; x < Board.Width; x++)
                 Primitive(PrimitiveType.Cube, Position(x, y) + Vector3.forward * .55f,
@@ -312,32 +351,32 @@ namespace Pobumo
             safeHud = new GameObject("Safe area", typeof(RectTransform)).GetComponent<RectTransform>();
             safeHud.SetParent(overlay.transform, false);
             AnchorHud();
-            Label("POBUMO", 57, new Color32(255, 231, 171, 255), 1, -78, 70);
-            Label("Pop. Match. Boom.", 25, new Color32(255, 197, 222, 255), 1, -129, 34);
-            progress = Label("", 25, Color.white, 1, -181, 42);
-            status = Label("", 21, new Color32(232, 208, 255, 255), 0, 134, 42);
-            actionText = Label("", 26, new Color32(28, 15, 50, 255), 0, 74, 54);
-            GameObject button = new GameObject("BOOM button", typeof(RectTransform), typeof(Image), typeof(Button));
-            var rect = button.GetComponent<RectTransform>();
-            rect.SetParent(safeHud, false);
+            Label("POBUMO", 52, Pink, 1, -46, 64);
+            progress = Label("", 23, Sky, 1, -95, 38);
+            scoreText = Label("", 25, Color.white, 1, -139, 40);
+            status = Label("", 21, Sky, 0, 174, 44);
+            BuildBurst();
+            AddNavigation();
+            action = MakeButton(safeHud, "BOOM", Pink, ActivateAction);
+            RectTransform rect = (RectTransform)action.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
-            rect.anchoredPosition = new Vector2(0, 74);
-            rect.sizeDelta = new Vector2(240, 54);
-            button.GetComponent<Image>().color = new Color32(247, 190, 255, 255);
-            actionText.transform.SetParent(rect, false);
-            actionText.rectTransform.anchorMin = Vector2.zero;
-            actionText.rectTransform.anchorMax = Vector2.one;
-            actionText.rectTransform.offsetMin = actionText.rectTransform.offsetMax = Vector2.zero;
-            action = button.GetComponent<Button>();
-            action.onClick.AddListener(() => {
-                if (Done)
-                    ResetBoard();
-                else
-                {
-                    armed = !armed;
-                    Refresh(armed ? "Tap a candy to set off BOOM." : "BOOM is ready.");
-                }
-            });
+            rect.anchoredPosition = new Vector2(0, 112);
+            rect.sizeDelta = new Vector2(260, 62);
+            actionText = action.GetComponentInChildren<Text>();
+        }
+
+        void ActivateAction()
+        {
+            if (menu != null)
+                return;
+            if (Done)
+                ResetBoard();
+            else
+            {
+                Deselect();
+                armed = !armed;
+                Refresh(armed ? "Tap a candy to set off BOOM." : "BOOM is ready.");
+            }
         }
 
         void AnchorHud()
@@ -367,16 +406,22 @@ namespace Pobumo
 
         void Refresh(string message)
         {
-            progress.text = $"{score} / {ScoreGoal}      {moves} MOVES";
+            progress.text = $"Level {playedLevel}   •   Rank {profile.Rank}   •   {profile.coins} coins";
+            scoreText.text = $"{score} / {scoreGoal}      {moves} MOVES";
             status.text = message;
             action.interactable = !busy && (Done || charge == BoomGoal);
-            actionText.text = Done && !busy ? "PLAY AGAIN" : armed ? "CANCEL BOOM" : $"BOOM   {charge} / {BoomGoal}";
+            actionText.text = Done && !busy ? (score >= scoreGoal ? "NEXT LEVEL" : "TRY AGAIN") : armed ? "CANCEL BOOM" : $"BOOM   {charge} / {BoomGoal}";
         }
 
         void OnDestroy()
         {
             foreach (Material material in materials)
                 Destroy(material);
+            if (rounded != null)
+            {
+                Destroy(rounded.texture);
+                Destroy(rounded);
+            }
         }
     }
 }

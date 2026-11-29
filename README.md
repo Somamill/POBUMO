@@ -1,20 +1,20 @@
 <p align="center">
-  <img src="assets/brand/pobumo.svg" width="110" alt="POBUMO prototype mascot">
+  <img src="Unity/Assets/POBUMO/Branding/AppIcon.png" alt="POBUMO's smiling candy twister and orbiting gummies" width="192">
 </p>
 
 <h1 align="center">POBUMO · ポブモ</h1>
-
 <p align="center"><strong>Pop. Match. Boom.</strong></p>
+<p align="center">An original 3D match-three game for iOS and Android</p>
 
-An original 3D match-three game for iOS and Android. Swap neighboring candies to make a match, build cascades to charge **BOOM**, then choose where to clear a 3 × 3 area. The first board gives you 24 moves to reach 2,100 points.
+Swipe to match candies and set off cascades. Each match charges **BOOM**, a blast that clears a 3 × 3 area you choose. In the first level, reach 2,100 points in 24 moves.
 
-| Engine | Platforms | Stage |
+| Engine | Platforms | Status |
 | --- | --- | --- |
-| Unity 6.3 LTS · URP | iOS · Android | Prototype |
+| Unity 6.3 LTS · URP | iOS · Android | Playable prototype |
 
 ## Develop
 
-With Unity **6000.3.29f1** and its mobile modules installed, run these commands from the repository root.
+Install Unity **6000.3.29f1** with iOS and Android build support. From the repository root:
 
 ```sh
 scripts/unity doctor
@@ -22,13 +22,10 @@ scripts/unity setup
 scripts/unity check
 ```
 
-Open `Unity/` and the Board scene for playtesting. For background builds and existing iPhone simulators, see the [Unity guide](docs/unity.md). New contributors can use the [agent onboarding prompt](CONTRIBUTING.md).
-
-[Project context](PROJECT_CONTEXT.md) · [Changelog](CHANGELOG.md) · [dot. toolsuite](https://github.com/Somamill/dot-agent-toolsuite)
-
-Store working title **Pobumo — Candy Match**. App Store name acceptance and trademark clearance are pending.
+Open `Unity/` and play the Board scene. See the [Unity guide](docs/unity.md) for mobile builds and the [dot. Unity mobile profile](https://github.com/Somamill/dot-agent-toolsuite/blob/main/docs/UNITY_MOBILE.md) for a repeatable Mac setup.
 
 ## Developers
 
-- Max Miller
-- [Bill Hua](https://github.com/billhua1999), co-developer
+**Max Miller** and **[Bill Hua](https://github.com/billhua1999)**
+
+Pronounced **po-BOO-mo**.

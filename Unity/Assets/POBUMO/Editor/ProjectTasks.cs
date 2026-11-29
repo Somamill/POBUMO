@@ -53,6 +53,7 @@ namespace Pobumo.Editor
                 AssetDatabase.CreateAsset(new Material(shader), materialPath);
             }
 
+            ConfigureAppIcons();
             PlayerSettings.productName = "POBUMO";
             PlayerSettings.companyName = "Somamill";
             PlayerSettings.bundleVersion = "0.1.0";
@@ -102,6 +103,7 @@ namespace Pobumo.Editor
                 $"Start Unity with -buildTarget {target}.");
             Require(GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset,
                 "Run POBUMO setup before building.");
+            ConfigureAppIcons();
             Directory.CreateDirectory(Path.GetDirectoryName(path) ?? "Build");
             var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = new[] { ScenePath },
@@ -112,6 +114,24 @@ namespace Pobumo.Editor
             Require(result.summary.result == BuildResult.Succeeded,
                 $"{target} build ended with {result.summary.result} ({result.summary.totalErrors} errors).");
             Debug.Log($"POBUMO_OK build: {target} → {path}");
+        }
+
+        static void ConfigureAppIcons()
+        {
+            const string path = "Assets/POBUMO/Branding/AppIcon.png";
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            Require(icon != null, "POBUMO app icon did not import.");
+
+            foreach (var target in new[] { NamedBuildTarget.iOS, NamedBuildTarget.Android })
+            {
+                var sizes = PlayerSettings.GetIconSizes(target, IconKind.Application);
+                if (sizes.Length == 0)
+                    continue;
+
+                var icons = new Texture2D[sizes.Length];
+                Array.Fill(icons, icon);
+                PlayerSettings.SetIcons(target, icons, IconKind.Application);
+            }
         }
 
         static void EnsureFolder(string parent, string name)

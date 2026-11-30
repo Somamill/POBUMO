@@ -1,3 +1,11 @@
+# POBUMO
+
+POBUMO / ポブモ is an original 3D match-three puzzle game prototype for iOS and Android built with Unity.
+
+[Prototype and mobile build instructions](README.md)
+
+**Documentation:** English · [日本語](OVERVIEW.ja.md) · [Deutsch](OVERVIEW.de.md)
+
 <p align="center">
   <img src="Unity/Assets/POBUMO/Branding/AppIcon.png" width="224" alt="POBUMO's smiling candy twister surrounded by glossy gummies">
 </p>
@@ -29,3 +37,5 @@ scripts/unity check
 ## Developers
 
 **Max Miller** and **[Bill Hua](https://github.com/billhua1999)**.
+
+[Support Max on Ko-fi](https://ko-fi.com/somamill)

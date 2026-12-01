@@ -9,8 +9,8 @@ action="${1:-check}"
 target_args=()
 
 case "$action" in
-  doctor|setup|check|android|ios) ;;
-  *) printf 'Usage: scripts/unity {doctor|setup|check|android|ios}\n' >&2; exit 64 ;;
+  doctor|setup|check|android|ios|ios-sim) ;;
+  *) printf 'Usage: scripts/unity {doctor|setup|check|android|ios|ios-sim}\n' >&2; exit 64 ;;
 esac
 
 if [[ ! -x "$editor" ]]; then
@@ -20,9 +20,9 @@ fi
 
 if [[ "$action" == doctor ]]; then
   printf 'FOUND Unity %s: %s\n' "$version" "$editor"
-  playback="$(dirname "$editor")/../PlaybackEngines"
+  contents="$(cd -- "$(dirname -- "$editor")/.." && pwd)"
   for module in AndroidPlayer iOSSupport; do
-    if [[ -d "$playback/$module" ]]; then
+    if [[ -d "$contents/PlaybackEngines/$module" || -d "$contents/../../PlaybackEngines/$module" ]]; then
       printf 'FOUND %s\n' "$module"
     else
       printf 'MISSING %s\n' "$module"
@@ -37,6 +37,7 @@ case "$action" in
   check) method=Check ;;
   android) method=BuildAndroid; target_args=(-buildTarget Android) ;;
   ios) method=BuildIOS; target_args=(-buildTarget iOS) ;;
+  ios-sim) method=BuildIOSSimulator; target_args=(-buildTarget iOS) ;;
 esac
 
 logs="${POBUMO_UNITY_LOG_DIR:-$project/Logs/pobumo}"

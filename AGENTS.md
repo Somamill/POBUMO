@@ -3,7 +3,11 @@
 The Unity 6.3 LTS project uses URP and lives in `Unity/`.
 
 - Read the relevant files under `Unity/Assets/POBUMO/`. Use `rg` and target exact paths. Avoid recursively scanning `Unity/Library`, `Unity/Logs`, or builds.
-- Run `scripts/unity doctor` to locate the editor, then `scripts/unity check` for gameplay changes. Use `scripts/unity setup` once per checkout. Close that checkout in the graphical editor before running batch commands.
+- Run `scripts/unity doctor` to locate the editor and `scripts/unity-rules` for a fast board-only check. Run `scripts/unity check` to verify editor import and compilation. Use `scripts/unity setup` once per checkout. Close that checkout in the graphical editor before running batch commands.
 - For background work use Unity batch mode through `scripts/unity`. Keep full logs local. Read compiler diagnostics or the bounded failure excerpt before opening more of a log. Use `ios` or `android` only when device output or a platform check is needed.
 - Preserve mobile portrait controls, the `com.somamill.pobumo` draft ID, and deterministic board rules. Keep signing material, logs, builds, and project-local caches out of Git. Commit Unity asset `.meta` files with their assets.
 - POBUMO is an original game. Use original art, sounds and levels. Keep `main` buildable and report checks that could not run.
+
+## Contributor setup
+
+Follow [CONTRIBUTING.md](CONTRIBUTING.md) and keep [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) current. Use the dot. toolkit's public Unity mobile profile for host parity. Verify before making visual or device claims. During routine development run one heavy job at a time. Reuse an existing suitable simulator and select it explicitly. GitHub Actions and store publication require separate owner authorization.

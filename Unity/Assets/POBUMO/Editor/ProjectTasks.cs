@@ -133,6 +133,13 @@ namespace Pobumo.Editor
         static void ConfigureAppIcons()
         {
             const string path = "Assets/POBUMO/Branding/AppIcon.png";
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer &&
+                importer.textureShape != TextureImporterShape.Texture2D)
+            {
+                importer.textureShape = TextureImporterShape.Texture2D;
+                importer.SaveAndReimport();
+            }
+
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             Require(icon != null, "POBUMO app icon did not import.");
 

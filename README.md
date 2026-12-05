@@ -13,7 +13,7 @@ POBUMO / ポブモ is an original 3D match-three puzzle game prototype for iOS a
 <h1 align="center">POBUMO · ポブモ</h1>
 <p align="center"><strong>Pop. Match. Boom.</strong></p>
 <p align="center">A 3D match-three game for iPhone and Android</p>
-<p align="center"><a href="#play-the-prototype">Play the prototype</a> · <a href="docs/unity.md">Mobile build guide</a> · <a href="https://github.com/Somamill/dot-agent-toolsuite/blob/main/docs/UNITY_MOBILE.md">Mac toolchain</a></p>
+<p align="center"><a href="https://apps.apple.com/us/app/pobumo/id6841948756">App Store</a> · <a href="#play-the-prototype">Play the prototype</a> · <a href="docs/unity.md">Mobile build guide</a> · <a href="https://github.com/Somamill/dot-agent-toolsuite/blob/main/docs/UNITY_MOBILE.md">Mac toolchain</a></p>
 
 Swipe to swap candies. Match three to start a cascade and charge **BOOM**, a blast that clears any 3 × 3 area you choose. The prototype level gives you **24 moves** to reach **2,100 points**.
 

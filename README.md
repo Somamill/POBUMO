@@ -34,6 +34,14 @@ scripts/unity check
 | Android | `scripts/unity android` builds an ARM64 APK. |
 | iOS | `scripts/unity ios` exports an Xcode project. |
 
+## Development roadmap
+
+The default branch contains a single-level prototype. A run gives the player 24 moves to reach 2,100 points and matching charges the 3 × 3 BOOM. The [endless prototype](https://github.com/Somamill/POBUMO/pull/2) and [design and gameplay roadmap](https://github.com/Somamill/POBUMO/pull/3) are candidates for the next iteration.
+
+- **First round.** Watch a new player make a legal swap, recognize a cascade and aim BOOM without coaching. Record where input or feedback is unclear on a small iPhone and an Android phone. Use this result to choose the next tutorial change.
+- **Reliable boards.** Cover rejected swaps, edge and corner blasts, cascade scoring and the last move with repeatable boards. For the seeded candidate, replay the same seed and moves and compare the final score and board. [Board logic](Unity/Assets/POBUMO/Runtime/Board.cs)
+- **Smooth cascades.** Profile frame time and allocations across the same long cascade on both phones. Check touch responsiveness after pause and resume. Gate progression additions on an understandable first round and repeatable results.
+
 ## Developers
 
 **Max Miller** and **[Bill Hua](https://github.com/billhua1999)**.

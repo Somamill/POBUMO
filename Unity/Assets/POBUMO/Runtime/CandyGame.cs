@@ -25,6 +25,7 @@ namespace Pobumo
         };
 
         readonly Transform[] pieces = new Transform[Board.CellCount];
+        readonly Stack<Transform>[] spareCandies = new Stack<Transform>[Board.Types];
         readonly List<Material> materials = new List<Material>();
         Board board;
         Camera view;
@@ -46,6 +47,8 @@ namespace Pobumo
                 enabled = false;
                 return;
             }
+            for (int kind = 0; kind < spareCandies.Length; kind++)
+                spareCandies[kind] = new Stack<Transform>();
             BuildWorld();
             BuildHud();
             ResetBoard();
@@ -85,6 +88,24 @@ namespace Pobumo
                 Begin(Input.mousePosition);
             if (Input.GetMouseButtonUp(0))
                 End(Input.mousePosition);
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused)
+                CancelGesture();
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                CancelGesture();
+        }
+
+        void CancelGesture()
+        {
+            pressed = -1;
+            activeFinger = -1;
         }
 
         void Begin(Vector2 pointer)
@@ -168,10 +189,7 @@ namespace Pobumo
                         pieces[cell].localScale = sizes[board.At(cell)] * (1 - t);
                 });
                 foreach (int cell in cleared)
-                {
-                    Destroy(pieces[cell].gameObject);
-                    pieces[cell] = null;
-                }
+                    RecycleCandy(cell);
 
                 List<Board.Fall> falls = board.ClearAndRefill(cleared);
                 foreach (Board.Fall fall in falls)
@@ -202,6 +220,7 @@ namespace Pobumo
                 Refresh("Out of moves. Try a new board.");
             else if (!board.HasMove())
             {
+                RecycleBoard();
                 board.Reshuffle();
                 SpawnPieces();
                 Refresh("Fresh board. Same score.");
@@ -222,6 +241,7 @@ namespace Pobumo
 
         void ResetBoard()
         {
+            RecycleBoard();
             board = new Board(System.Environment.TickCount);
             score = charge = 0;
             moves = MoveLimit;
@@ -233,15 +253,34 @@ namespace Pobumo
         void SpawnPieces()
         {
             for (int i = 0; i < pieces.Length; i++)
-            {
-                if (pieces[i] != null)
-                    Destroy(pieces[i].gameObject);
                 pieces[i] = MakeCandy(i % Board.Width, i / Board.Width, board.At(i));
-            }
+        }
+
+        void RecycleBoard()
+        {
+            for (int i = 0; i < pieces.Length; i++)
+                if (pieces[i] != null)
+                    RecycleCandy(i);
+        }
+
+        void RecycleCandy(int cell)
+        {
+            Transform piece = pieces[cell];
+            piece.gameObject.SetActive(false);
+            spareCandies[board.At(cell)].Push(piece);
+            pieces[cell] = null;
         }
 
         Transform MakeCandy(int x, int y, int candy)
         {
+            if (spareCandies[candy].Count > 0)
+            {
+                Transform spare = spareCandies[candy].Pop();
+                spare.position = Position(x, y);
+                spare.localScale = sizes[candy];
+                spare.gameObject.SetActive(true);
+                return spare;
+            }
             Transform piece = Primitive(shapes[candy], Position(x, y), sizes[candy], materials[candy]);
             piece.rotation = candy == 1 ? Quaternion.Euler(90, 0, 0) : Quaternion.Euler(17, 22, candy * 11);
             return piece;

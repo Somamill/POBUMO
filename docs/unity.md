@@ -22,3 +22,5 @@ Xcode handles iPhone signing and installation. Before store release, verify both
 ## Cascade and touch checks
 
 During a cascade the board keeps cleared candy objects for reuse by shape and color. In the Unity Profiler, compare the first refill with later refills of the same kinds. Check that reused candies appear at full size above their column, including after BOOM, a reshuffle and Play Again. On a phone, start a swipe, background the app before lifting your finger, then return. The canceled gesture should leave the board alone and the next swipe should work.
+
+The board camera fits the full backing inside the screen safe area between the score and BOOM controls. On a portrait phone or in the Device Simulator, compare full and notched layouts. Verify that the outer cells stay visible, short swipes move one cell, and a resize cancels a held gesture. With BOOM armed, dragging away or releasing on another cell keeps the charge. A tap on the same cell fires it.

@@ -1,5 +1,8 @@
 # POBUMO
 
+**Apple availability · 22 Dec 2026**  
+Version 1.0 is published for iOS. [App Store](https://apps.apple.com/app/id6841948756) · [Unity build guide](docs/unity.md)
+
 POBUMO / ポブモ is an original 3D match-three puzzle game prototype for iOS and Android built with Unity.
 
 [Prototype and mobile build instructions](README.md)

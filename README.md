@@ -1,24 +1,20 @@
-# POBUMO
+# POBUMO · ポブモ
 
-**Apple availability · 22 Dec 2026**  
-Version 1.0 is published for iOS. [App Store](https://apps.apple.com/app/id6841948756) · [Unity build guide](docs/unity.md)
+[![Docs: Unity](https://img.shields.io/badge/Docs-Unity-26374D?style=flat&logo=github&logoColor=white)](docs/unity.md) [![Support: Privacy](https://img.shields.io/badge/Support-Privacy-26374D?style=flat&logo=github&logoColor=white)](docs/support-and-privacy.md) [![Reddit: Max on dot.](https://img.shields.io/badge/Reddit-Max%20on%20dot.-AD3000?style=flat&logo=reddit&logoColor=white)](https://www.reddit.com/user/dot-app/)
 
-POBUMO / ポブモ is an original 3D match-three puzzle game prototype for iOS and Android built with Unity.
+[App Store](https://apps.apple.com/jp/app/pobumo/id6841948756) | [Play the source prototype](#play-the-prototype) | [Unity build guide](docs/unity.md) | [Support and privacy](docs/support-and-privacy.md) | [Max's dot. profile](https://www.reddit.com/user/dot-app/) | [Support Max on Ko-fi](https://ko-fi.com/somamill)
 
-[Prototype and mobile build instructions](README.md)
+<img src="Unity/Assets/POBUMO/Branding/AppIcon.png" width="96" alt="POBUMO's smiling candy twister surrounded by glossy gummies">
+
+**Pop. Match. Boom.** An original 3D candy match-three game by Max Miller and Bill Hua.
+
+**Published:** The [iPhone App Store listing](https://apps.apple.com/jp/app/pobumo/id6841948756) describes campaign and Infinite play. The default source branch is a single-level Unity prototype with iOS export and Android development build support. This is not an Android Store release or proof of the source commit used for the published build.
 
 **Documentation:** English · [日本語](OVERVIEW.ja.md) · [Deutsch](OVERVIEW.de.md)
 
-<p align="center">
-  <img src="Unity/Assets/POBUMO/Branding/AppIcon.png" width="224" alt="POBUMO's smiling candy twister surrounded by glossy gummies">
-</p>
+[Mac toolchain](https://github.com/Somamill/dot-agent-toolsuite/blob/main/docs/UNITY_MOBILE.md)
 
-<h1 align="center">POBUMO · ポブモ</h1>
-<p align="center"><strong>Pop. Match. Boom.</strong></p>
-<p align="center">A 3D match-three game for iPhone and Android</p>
-<p align="center"><a href="https://apps.apple.com/us/app/pobumo/id6841948756">App Store</a> · <a href="#play-the-prototype">Play the prototype</a> · <a href="docs/unity.md">Mobile build guide</a> · <a href="https://github.com/Somamill/dot-agent-toolsuite/blob/main/docs/UNITY_MOBILE.md">Mac toolchain</a></p>
-
-Swipe to swap candies. Match three to start a cascade and charge **BOOM**, a blast that clears any 3 × 3 area you choose. The prototype level gives you **24 moves** to reach **2,100 points**.
+In the source prototype, swipe to swap candies. Match three to start a cascade and charge **BOOM**, a blast that clears any 3 × 3 area you choose. The prototype level gives you **24 moves** to reach **2,100 points**.
 
 ## Play the prototype
 

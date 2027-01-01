@@ -1,0 +1,35 @@
+# Candy Crush Saga wired iPhone playtest
+
+November 29, 2026 (JST). Physical iPhone 14 running iOS 27.2.1, controlled over USB through Apple Device Hub. Cleared Level 1 and played Level 2. The screen stream supported visual inspection. Sound, haptics, exact frame timings, and the app build number were outside the captured evidence.
+
+## What happened
+
+| Moment | Direct observation | POBUMO implication |
+| --- | --- | --- |
+| First launch | A blocking terms and privacy prompt over the title screen required an explicit action. After dismissal, the bright, illustrated title screen offered Play, progress retrieval, and a settings gear. Play went straight into Level 1. | Keep the local first move one action away wherever possible. Give restore its own clearly named route. |
+| Level 1 goal | An 8 × 8 board opened with four candy types, 28 moves, and a blue-candy target of 40. A large move number, goal icon with remaining count, star meter, and animated character occupied separate positions in the top band. Locked boosters lived in a separate bottom tray. | Test a large move number and an icon with a count for each objective. Let goals dominate the instructional HUD. |
+| Visual hierarchy | Saturated glossy pieces had different outlines, surface details, and highlights. The teal setting was softly blurred. The board stayed centered with open space below the HUD and around the lower toolbar. The character changed expression while the board remained readable. | Keep the vivid palette and distinct silhouettes. Use depth and quieter scenery to focus attention on the board. Put expressions or environmental motion at the perimeter. |
+| Legal and illegal input | An upward swipe made four blue candies in a row, produced a striped blue candy, took one move, and moved the target from 40 to 36. An invalid adjacent swipe reverted without spending a move. Two separate taps did not complete another legal swap in the trial. Swiping those same cells worked. | Preserve both of POBUMO’s input methods. Use identical validation, show the rollback, and announce the remaining move count when appropriate. |
+| Idle hints and match feedback | A candidate set brightened after inactivity. Valid matches produced colored shards and sparkling trails. Copies of collected target pieces flew toward the goal panel, where the count updated. The star meter advanced independently. | Add a subtle optional hint after idle time. Test a compact goal-directed trail and synchronize its arrival with the count. Provide an immediate reduced-motion alternative. |
+| Special pieces | Striped pieces formed from four in a line. Stripe orientations remained visible on settled pieces. Level 1’s cascade showed striped and wrapped pieces, and a stripe fired along a column. The Level 2 loading screen illustrated the wrapped-candy pattern with an L-shaped arrangement. | Prototype one original, easy-to-recognize special with clear cause and effect. Put a repeatable lesson on a board where the player can predict what will clear. |
+| Level 1 clear | Two legal swipes cleared the first objective, with 26 moves showing. The counter became a green check, three stars lit, the character celebrated, and the board continued with a larger bonus sequence. A visible skip prompt appeared. After the celebration, the map showed Level 1 with a crown and three stars, then highlighted Level 2. | Separate ordinary match effects, combo effects, and victory effects. Keep progression committed before any optional celebration and give the player a prompt way to skip it. |
+| Between levels | The map showed a winding route, completed and upcoming nodes, an avatar, five full lives, zero gold bars, settings, and five main navigation icons. The storefront icon had a badge. Tapping Level 2 opened an illustrated loading tip and entered the next board. | Consider a compact chapter view showing where the player is and what comes next. POBUMO’s permanent Pass and local play already cover progression without a lives system. |
+| Level 2 opening | The objective changed to 25 cream-colored blockers in 25 moves. The cutout board began with a small playable perimeter and a 5 × 5 blocker field. Two marked entries supplied special pieces in observed refills. A transient first-attempt crown message covered part of the HUD. | Add objective variety before building a map. Prototype a blocker target on a distinctive seed, then test empty pockets, refill lanes, and HUD readability. |
+| Level 2 moves | First legal swap cleared four blockers, leaving 24 moves and 21 blockers. A left-side match set up adjacent horizontal stripes. Swapping those two specials counted as one move, cleared five blockers, and left 22 moves and 16 blockers. Some marked spaces remained empty below intact blockers. Two more ordinary moves took the counter to 20 while the blocker goal stayed at 16. | Teach the difference between a valid match and an objective-clearing move. Define adjacency damage, stripe collision, holes, and refill semantics before adding more board shapes. |
+| Locked booster and settings | Tapping the first locked booster showed it would unlock at Level 43. Settings dimmed the board and exposed vibration, effects, music, help, an Audio submenu, save progress, and quit. The Audio submenu displayed separate music and SFX sliders at 100%. Closing settings restored the same board and counters. | Preview the unlock condition for permanent rewards. Add independently saved music and effects controls if playtesters want them. Keep pause and resume prominent. |
+
+## Interruptions
+
+| Test | Observation |
+| --- | --- |
+| Home Screen to app switcher to game | Left Level 1 at 27 moves and 36 blue candies remaining. The app-switcher preview showed the exact board including the striped piece. Reopening the card restored the exact layout and both counters without an interstitial. |
+| Physical screen lock | Sent Apple Device Hub’s Lock command mid-Level 2 at 20 moves and 16 blockers remaining. The wired screen went black. Post-unlock comparison is pending. |
+| Settings overlay | Opened and closed Settings and the Audio submenu at 25 moves and 25 blockers. The level remained in place. |
+
+No loss, paid continue, purchase, later level, account recovery, or force-quit was exercised. The five-life counter and first-attempt crown were visible. Their downstream behavior, randomization rules, and reward timing cannot be inferred from this session.
+
+## POBUMO baseline
+
+POBUMO already checkpoints the board, moves, score, BOOM charge, and deterministic refill state after a settled move. The current pause callback clears held input and the Unity player is configured to stop running in the background. Simulator relaunch recovery has passed. Physical-device interruption behavior, post-result return, and audio resumption still need direct POBUMO testing. A forced quit during a cascade currently returns to the last settled checkpoint by design.
+
+See the [gameplay roadmap](../roadmap.md) for priorities and acceptance checks.

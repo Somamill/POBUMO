@@ -71,6 +71,7 @@ namespace Pobumo.Editor
 
         public static void Check()
         {
+            TouchOwnershipChecks.Run();
             var samples = new int[Board.CellCount];
             for (int seed = 0; seed < 100; seed++)
             {

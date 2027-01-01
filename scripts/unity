@@ -4,23 +4,53 @@ set -euo pipefail
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 project="$repo/Unity"
 version="$(awk '/^m_EditorVersion:/{print $2; exit}' "$project/ProjectSettings/ProjectVersion.txt")"
-editor="${POBUMO_UNITY_EDITOR:-/Applications/Unity/Hub/Editor/$version/Unity.app/Contents/MacOS/Unity}"
+case "$(uname -s)" in
+  Linux) default_editor="$HOME/Unity/Hub/Editor/$version/Editor/Unity" ;;
+  *) default_editor="/Applications/Unity/Hub/Editor/$version/Unity.app/Contents/MacOS/Unity" ;;
+esac
+editor="${POBUMO_UNITY_EDITOR:-$default_editor}"
 action="${1:-check}"
 target_args=()
 
 case "$action" in
   doctor|setup|check|android|ios) ;;
-  *) printf 'Usage: scripts/unity {doctor|setup|check|android|ios}\n' >&2; exit 64 ;;
+  *) printf 'Usage: scripts/unity {doctor [android|ios]|setup|check|android|ios}\n' >&2; exit 64 ;;
 esac
+
+if [[ "$action" == doctor ]]; then
+  case "${2:-}" in
+    ""|android|ios) ;;
+    *) printf 'Usage: scripts/unity doctor [android|ios]\n' >&2; exit 64 ;;
+  esac
+  if [[ $# -gt 2 ]]; then exit 64; fi
+elif [[ $# -gt 1 ]]; then
+  printf 'Unexpected arguments for %s.\n' "$action" >&2
+  exit 64
+fi
 
 if [[ ! -x "$editor" ]]; then
   printf 'MISSING Unity %s. See docs/unity.md or set POBUMO_UNITY_EDITOR.\n' "$version" >&2
   exit 69
 fi
 
+# Hub Linux/Windows place modules under Editor/Data; macOS places
+# them next to the MacOS directory in Unity.app/Contents.
+editor_dir="$(dirname "$editor")"
+if [[ -d "$editor_dir/Data/PlaybackEngines" ]]; then
+  playback="$editor_dir/Data/PlaybackEngines"
+else
+  playback="$editor_dir/../PlaybackEngines"
+fi
+
+require_module() {
+  if [[ ! -d "$playback/$1" ]]; then
+    printf 'MISSING %s at %s. Install the matching %s editor module in Unity Hub.\n' "$1" "$playback" "$version" >&2
+    return 69
+  fi
+}
+
 if [[ "$action" == doctor ]]; then
-  printf 'FOUND Unity %s: %s\n' "$version" "$editor"
-  playback="$(dirname "$editor")/../PlaybackEngines"
+  printf 'FOUND editor executable (project pin %s): %s\n' "$version" "$editor"
   for module in AndroidPlayer iOSSupport; do
     if [[ -d "$playback/$module" ]]; then
       printf 'FOUND %s\n' "$module"
@@ -28,15 +58,26 @@ if [[ "$action" == doctor ]]; then
       printf 'MISSING %s\n' "$module"
     fi
   done
+  if [[ -d "$playback/AndroidPlayer" ]]; then
+    for component in SDK NDK OpenJDK; do
+      if [[ -d "$playback/AndroidPlayer/$component" ]]; then
+        printf 'FOUND bundled Android %s\n' "$component"
+      else
+        printf 'MISSING bundled Android %s (verify Unity External Tools configuration)\n' "$component"
+      fi
+    done
+  fi
   if xcode-select -p >/dev/null 2>&1; then printf 'FOUND Xcode developer tools\n'; fi
+  case "${2:-}" in android) require_module AndroidPlayer || exit $?;; ios) require_module iOSSupport || exit $?;; esac
+  printf 'Executable/module paths only; license and actual build not verified.\n'
   exit 0
 fi
 
 case "$action" in
   setup) method=Setup ;;
   check) method=Check ;;
-  android) method=BuildAndroid; target_args=(-buildTarget Android) ;;
-  ios) method=BuildIOS; target_args=(-buildTarget iOS) ;;
+  android) require_module AndroidPlayer || exit $?; method=BuildAndroid; target_args=(-buildTarget Android) ;;
+  ios) require_module iOSSupport || exit $?; method=BuildIOS; target_args=(-buildTarget iOS) ;;
 esac
 
 logs="${POBUMO_UNITY_LOG_DIR:-$project/Logs/pobumo}"

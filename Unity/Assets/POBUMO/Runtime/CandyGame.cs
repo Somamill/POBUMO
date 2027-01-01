@@ -379,6 +379,11 @@ namespace Pobumo
             actionText.rectTransform.offsetMin = actionText.rectTransform.offsetMax = Vector2.zero;
             action = button.GetComponent<Button>();
             action.onClick.AddListener(() => {
+                // A second pointer can change BOOM mode while a board gesture is held.
+                // Reject stale UI events and require a fresh board press after a mode/reset change.
+                if (busy || (!Done && charge != BoomGoal))
+                    return;
+                CancelGesture();
                 if (Done)
                     ResetBoard();
                 else

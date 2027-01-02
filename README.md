@@ -50,3 +50,5 @@ The default branch contains a single-level prototype. A run gives the player 24 
 **Max Miller** and **[Bill Hua](https://github.com/billhua1999)**.
 
 [Support Max on Ko-fi](https://ko-fi.com/somamill)
+
+© 2027 Max Miller and Bill Hua

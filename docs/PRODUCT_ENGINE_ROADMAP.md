@@ -55,3 +55,9 @@ See [competitor field notes](COMPETITOR_FIELD_NOTES.md) for documented workflows
 ## App Store listing and visual presentation handoff
 
 See [STORE_LISTING_AUDIT.md](STORE_LISTING_AUDIT.md) for current storefront evidence and limitations, relevant competitor presentation patterns, original localized candidate copy, real native screenshot proof requirements and review gates. No Store/website publication authorized by this audit.
+
+## Premium native-interface art direction (2027-01-02)
+
+Keep the distinctive existing mascot and game identity, readable board and color-independent piece shapes, one clear visible goal, reduced motion option and tactile noncoercive feedback. Verify exact shipped binary/levels and existing co-owner/audience constraints; no claims or ads based on mock panels. Native gameplay regression required, no source-wide restyling without evidence.
+
+Use shared original [Premium interface art direction](https://github.com/Somamill/dot-brand-kit/blob/46af44ba2fecce3c6058e474cfee1e0fb2fa5d57/docs/PREMIUM_INTERFACE_ART_DIRECTION.md) and [eight-screen concept board](https://github.com/Somamill/dot-brand-kit/blob/46af44ba2fecce3c6058e474cfee1e0fb2fa5d57/docs/PREMIUM_UI_CONCEPTS.html). These are design proposals, not actual app captures; preserve the app's own identity and token version. Work on a scoped native screen from current source, not a broad rewrite. Attach actual baseline/after native screenshot and tested interaction, locale, accessibility and performance evidence. No live Store changes. Existing task IDs unchanged.

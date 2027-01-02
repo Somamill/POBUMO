@@ -73,3 +73,7 @@ See [ANDROID_PRODUCT_ROADMAP.md](ANDROID_PRODUCT_ROADMAP.md) for current Android
 ## Video research pass 2
 
 See [VIDEO_RESEARCH_PASS_2.md](VIDEO_RESEARCH_PASS_2.md) for original feature and acceptance-test refinements from video transcripts and genuine author companion articles, with evidence limitations. Existing task IDs and native gates remain unchanged. Research only; no source, account or release action.
+
+
+## Jan 3 01:07 JST — iOS icon release blocker and verified repair
+Apple ITMS-91111 was received for POBUMO 1.0.1 build 4 (app 6841948756). Read-only exact rejected generated Xcode catalog contained only legacy 120/180px phone icon entries and no 1024px Any Appearance slot. The original opaque branded PNG was valid. [Independent draft PR #19](https://github.com/Somamill/POBUMO/pull/19), `218a74b6aa17cdf4c00d029a6536d387e20e713f`: iOS-only post-export callback and stdlib repair/validation preserve all unrelated slots, reject bad PNG and fail closed. Four host regression tests passed, actual rejected catalog copy red before and green after; real Xcode actool compiled corrected copy, assetutil reported opaque 1024×1024 AppIcon rendition. Fresh Unity callback export, signed archive and upload not performed; never fix a signed IPA in place. Existing #15/#16 separate, review exact code and current release state; no new upload authorization, no ad/age/co-owner changes. Prioritize native next authorized export and exact artifact validation, not duplicate source fix.

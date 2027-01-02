@@ -31,3 +31,7 @@ Review #11 Android launcher and #13 iOS launch-only widget drafts. Test both on 
 - [Grindstone](https://apps.apple.com/us/app/grindstone/id1357426636) and [daily puzzle discovery](https://apps.apple.com/us/ipad/room/6786840984): fresh optional offline challenge, no streak trap.
 - [Township match-3 guide](https://playrix.helpshift.com/hc/en/3-township/faq/16465-match-3/) and [Apple games design guidance](https://developer.apple.com/design/human-interface-guidelines/designing-for-games): distinct objectives and platform-oriented onboarding, feedback and accessibility.
 - [Apple puzzle accessibility examples](https://www.apple.com/newsroom/2026/08/apple-arcade-levels-up-with-block-blast-plus-and-art-of-fauna-cozy-puzzles-plus/): welcoming calm play and accessible challenge. References are genre patterns, not permission to reuse visuals, music, characters or levels.
+
+## Competitor walkthrough and community evidence
+
+See [competitor field notes](COMPETITOR_FIELD_NOTES.md) for documented workflows, video evidence limits, community anecdotes and original acceptance tests.

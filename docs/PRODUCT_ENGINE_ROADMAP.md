@@ -69,3 +69,7 @@ See [ANDROID_PRODUCT_ROADMAP.md](ANDROID_PRODUCT_ROADMAP.md) for current Android
 ## Tested code increment — POB-07 / POB-AND-01 (partial)
 
 2027-01-02: [#15](https://github.com/Somamill/POBUMO/pull/15) `b80d1628591d94658e76862dca2c76c1963f7456` changes real `scripts/unity` to require action-specific success log for setup/check/Android/iOS, prevents generic or unrelated marker from falsely reporting successful build. `tests/test_unity_wrapper.py` tests matching actions and rejects wrong markers. Baseline #15 `96fc98256f407cd6f392c2726e0f3093ab94483a` with strengthened fixture yielded 3 failing wrong-marker subtests; fixed 8/8 via `python3 -B tests/test_unity_wrapper.py -v` in disposable temp repo with fake editor executable and no Unity launch. Actual ProjectTasks marker strings inspected from same parent; mock tests prove wrapper correctness only. Unity editor/module/license/native Android AAB/16KB, signed release and real gameplay remain pending; no version, game source, co-credit or monetization change. Keep POB-07 and POB-AND-01 open until those real gates pass.
+
+## Video research pass 2
+
+See [VIDEO_RESEARCH_PASS_2.md](VIDEO_RESEARCH_PASS_2.md) for original feature and acceptance-test refinements from video transcripts and genuine author companion articles, with evidence limitations. Existing task IDs and native gates remain unchanged. Research only; no source, account or release action.

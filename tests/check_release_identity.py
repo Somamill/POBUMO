@@ -31,6 +31,15 @@ class ReleaseIdentityContract(unittest.TestCase):
                          "actualBundle == BundleId"]:
             self.assertIn(fragment, guard)
 
+    def test_release_installs_the_universal_store_icon(self):
+        release = method("public static void BuildIOSRelease()", "static void InstallStoreAppIcon")
+        self.assertLess(release.index("Build(BuildTarget.iOS"), release.index("InstallStoreAppIcon(path)"))
+        install = method("static void InstallStoreAppIcon", "static void ValidateReleaseIdentity")
+        for fragment in ('"Unity-iPhone", "Images.xcassets", "AppIcon.appiconset"',
+                         '"Assets/POBUMO/Branding/AppIcon.png"',
+                         '""idiom"": ""universal""', '""size"": ""1024x1024""'):
+            self.assertIn(fragment, install)
+
     def test_dev_build_unchanged_and_native_checks_called(self):
         self.assertIn('BuildIOS() => Build(BuildTarget.iOS, "Build/iOS");', SOURCE)
         self.assertIn('BuildAndroid() => Build(BuildTarget.Android, "Build/Android/POBUMO.apk");', SOURCE)

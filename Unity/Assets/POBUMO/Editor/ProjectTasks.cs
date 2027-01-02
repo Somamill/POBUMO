@@ -194,6 +194,22 @@ namespace Pobumo.Editor
             Require(!Directory.Exists(path) && !File.Exists(path),
                 "Use a fresh checkout or move the existing iOSRelease output aside; release exports never overwrite it.");
             Build(BuildTarget.iOS, path, BuildOptions.None);
+            InstallStoreAppIcon(path);
+        }
+
+        static void InstallStoreAppIcon(string exportPath)
+        {
+            // Unity's legacy icon slots omit the App Store marketing rendition.
+            // Xcode generates the device sizes from this universal, Any Appearance image.
+            var iconSet = Path.Combine(exportPath, "Unity-iPhone", "Images.xcassets", "AppIcon.appiconset");
+            Require(Directory.Exists(iconSet), "Unity did not export the expected iOS app icon catalog.");
+            File.Copy("Assets/POBUMO/Branding/AppIcon.png", Path.Combine(iconSet, "AppIcon.png"), true);
+            File.WriteAllText(Path.Combine(iconSet, "Contents.json"), @"{
+  ""images"": [
+    { ""filename"": ""AppIcon.png"", ""idiom"": ""universal"", ""platform"": ""ios"", ""size"": ""1024x1024"" }
+  ],
+  ""info"": { ""author"": ""xcode"", ""version"": 1 }
+}");
         }
 
         static void ValidateReleaseIdentity(string expectedVersion, string expectedBuild,

@@ -77,6 +77,7 @@ namespace Pobumo.Editor
                 var board = new Board(seed);
                 var copy = new Board(seed);
                 Require(board.HasMove() && board.Matches().Count == 0, $"Invalid opening board at seed {seed}.");
+                CheckMatchScan(board);
                 for (int i = 0; i < Board.CellCount; i++)
                 {
                     samples[i] = board.At(i);
@@ -96,16 +97,83 @@ namespace Pobumo.Editor
                         board.TrySwap(i, i + Board.Width, out matched);
                 }
                 Require(matched != null && matched.Count >= 3, "A board with a legal move could not score.");
-                board.ClearAndRefill(matched);
-                for (int i = 0; i < Board.CellCount; i++)
-                    Require(board.At(i) >= 0 && board.At(i) < Board.Types, "Gravity left an invalid tile.");
+                int wave = 0;
+                while (matched.Count > 0)
+                {
+                    Require(++wave <= 100, "Unexpectedly long test cascade.");
+                    CheckMatchScan(board);
+                    board.ClearAndRefill(matched);
+                    for (int i = 0; i < Board.CellCount; i++)
+                        Require(board.At(i) >= 0 && board.At(i) < Board.Types, "Gravity left an invalid tile.");
+                    matched = board.Matches();
+                }
+                CheckMatchScan(board);
             }
 
             var burst = new Board(42);
             Require(burst.Burst(0).Count == 4 && burst.Burst(Board.Index(3, 3)).Count == 9,
                 "BOOM area was incorrect.");
+            CheckRejectedClear();
             Require(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null, "Board scene did not import.");
-            Debug.Log("POBUMO_OK check: 100 seeded boards, swaps, matches, gravity, BOOM, scene import");
+            Debug.Log("POBUMO_OK check: 100 seeded boards, swaps, match scan, cascade, BOOM, rejected clears, scene import");
+        }
+
+        // Independent per-cell reference, checking that long runs and crossings are
+        // emitted once, in exactly the same order as the original match scan.
+        static void CheckMatchScan(Board board)
+        {
+            var matched = board.Matches();
+            int cursor = 0;
+            for (int cell = 0; cell < Board.CellCount; cell++)
+            {
+                int x = cell % Board.Width, y = cell / Board.Width, candy = board.At(cell);
+                if (candy == Board.Empty)
+                    continue;
+                int horizontal = 1, vertical = 1;
+                for (int i = x - 1; board.At(i, y) == candy; i--) horizontal++;
+                for (int i = x + 1; board.At(i, y) == candy; i++) horizontal++;
+                for (int i = y - 1; board.At(x, i) == candy; i--) vertical++;
+                for (int i = y + 1; board.At(x, i) == candy; i++) vertical++;
+                if (horizontal >= 3 || vertical >= 3)
+                {
+                    Require(cursor < matched.Count && matched[cursor] == cell, "Match scan omitted, duplicated or reordered a cell.");
+                    cursor++;
+                }
+            }
+            Require(cursor == matched.Count, "Match scan produced an unexpected cell.");
+        }
+
+        static void CheckRejectedClear()
+        {
+            var board = new Board(42);
+            var copy = new Board(42);
+            RequireThrows<ArgumentOutOfRangeException>(() => board.Burst(-1), "Negative BOOM center was accepted.");
+            RequireThrows<ArgumentOutOfRangeException>(() => board.Burst(Board.CellCount), "Out-of-range BOOM center was accepted.");
+            RequireThrows<ArgumentNullException>(() => board.ClearAndRefill(null), "Null clear was accepted.");
+            RequireThrows<ArgumentOutOfRangeException>(() => board.ClearAndRefill(new List<int> { 0, Board.CellCount }),
+                "Out-of-range clear index was accepted.");
+            RequireThrows<ArgumentOutOfRangeException>(() => board.ClearAndRefill(new List<int> { Board.CellCount - 1, -1 }),
+                "Negative clear index was accepted.");
+            for (int i = 0; i < Board.CellCount; i++)
+                Require(board.At(i) == copy.At(i), "Rejected clear changed a board cell.");
+
+            Require(board.ClearAndRefill(new List<int>()).Count == 0, "Empty clear produced falls.");
+            var falls = board.ClearAndRefill(board.Burst(0));
+            var expected = copy.ClearAndRefill(copy.Burst(0));
+            Require(falls.Count == expected.Count, "Rejected clear changed the next refill.");
+            for (int i = 0; i < falls.Count; i++)
+                Require(falls[i].Column == expected[i].Column && falls[i].StartRow == expected[i].StartRow &&
+                        falls[i].EndRow == expected[i].EndRow && falls[i].Candy == expected[i].Candy,
+                    "Rejected clear changed seeded fall metadata.");
+            for (int i = 0; i < Board.CellCount; i++)
+                Require(board.At(i) == copy.At(i), "Rejected clear advanced the replay state.");
+        }
+
+        static void RequireThrows<T>(Action attempt, string message) where T : Exception
+        {
+            try { attempt(); }
+            catch (T) { return; }
+            throw new InvalidOperationException(message);
         }
 
         public static void BuildAndroid() => Build(BuildTarget.Android, "Build/Android/POBUMO.apk");

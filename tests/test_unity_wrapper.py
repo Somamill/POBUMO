@@ -39,7 +39,16 @@ class WrapperTests(unittest.TestCase):
         editor.write_text("""#!/bin/bash
 printf '%s\\n' "$@" > "$MOCK_MARKER"
 while (($#)); do
- if [[ "$1" == -logFile ]]; then printf 'POBUMO_OK fake invocation\\n' > "$2"; break; fi
+ if [[ "$1" == -executeMethod ]]; then method="$2"; shift; fi
+ if [[ "$1" == -logFile ]]; then
+  case "$method" in
+   *.Setup) marker="POBUMO_OK setup: fixture";;
+   *.Check) marker="POBUMO_OK check: fixture";;
+   *.BuildAndroid) marker="POBUMO_OK build: Android fixture";;
+   *.BuildIOS) marker="POBUMO_OK build: iOS fixture";;
+  esac
+  printf '%s\\n' "${MOCK_SUCCESS_MARKER:-$marker}" > "$2"; break
+ fi
  shift
 done
 """)
@@ -97,6 +106,24 @@ done
     def test_usage_errors(self):
         self.assertEqual(self.run_cmd("doctor", "wrong").returncode, 64)
         self.assertEqual(self.run_cmd("android", "extra").returncode, 64)
+
+    def test_wrong_success_marker_does_not_pass_android_build(self):
+        self.fake_editor(self.editor)
+        (self.editor.parent / "Data/PlaybackEngines/AndroidPlayer").mkdir(parents=True)
+        for marker in ["POBUMO_OK setup: fixture", "POBUMO_OK build: iOS fixture", "POBUMO_OK generic fixture"]:
+            with self.subTest(marker=marker):
+                self.env["MOCK_SUCCESS_MARKER"] = marker
+                result = self.run_cmd("android")
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertIn("FAIL android", result.stderr)
+
+    def test_each_action_requires_its_matching_marker(self):
+        self.fake_editor(self.editor)
+        (self.editor.parent / "Data/PlaybackEngines/iOSSupport").mkdir(parents=True)
+        for action in ["setup", "check", "ios"]:
+            with self.subTest(action=action):
+                result = self.run_cmd(action)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
 if __name__ == "__main__":
     unittest.main()

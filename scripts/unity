@@ -87,7 +87,15 @@ printf 'RUN %s (log: %s)\n' "$action" "$log"
 code=0
 "$editor" -batchmode -nographics -quit -projectPath "$project" ${target_args[@]+"${target_args[@]}"} \
   -executeMethod "Pobumo.Editor.ProjectTasks.$method" -logFile "$log" > "$log.stdio" 2>&1 || code=$?
-if [[ "$code" -eq 0 ]] && grep -F 'POBUMO_OK ' "$log" | tail -n 1; then
+# A generic marker from an unrelated editor action is not evidence that this
+# action completed. These prefixes match ProjectTasks' explicit success logs.
+case "$action" in
+  setup) success_prefix='POBUMO_OK setup:' ;;
+  check) success_prefix='POBUMO_OK check:' ;;
+  android) success_prefix='POBUMO_OK build: Android' ;;
+  ios) success_prefix='POBUMO_OK build: iOS' ;;
+esac
+if [[ "$code" -eq 0 ]] && grep -F "$success_prefix" "$log" | tail -n 1; then
   exit 0
 fi
 

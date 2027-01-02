@@ -33,7 +33,9 @@ namespace Pobumo
         Camera view;
         Text progress, status, actionText;
         Button action;
-        RectTransform safeHud;
+        RectTransform safeHud, safeCredits;
+        GameObject creditsScreen;
+        Button creditsButton, creditsBackButton;
         Rect safeArea;
         int screenWidth, screenHeight;
         float swipeThreshold;
@@ -62,6 +64,13 @@ namespace Pobumo
         {
             if (screenWidth != Screen.width || screenHeight != Screen.height || safeArea != Screen.safeArea)
                 LayoutScreen();
+
+            if (creditsScreen.activeSelf)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape))
+                    SetCreditsVisible(false);
+                return;
+            }
 
             if (Input.touchCount > 0)
             {
@@ -360,7 +369,6 @@ namespace Pobumo
 
             safeHud = new GameObject("Safe area", typeof(RectTransform)).GetComponent<RectTransform>();
             safeHud.SetParent(overlay.transform, false);
-            LayoutScreen();
             Label("POBUMO", 57, new Color32(255, 231, 171, 255), 1, -78, 70);
             Label("Pop. Match. Boom.", 25, new Color32(255, 197, 222, 255), 1, -129, 34);
             progress = Label("", 25, Color.white, 1, -181, 42);
@@ -370,7 +378,7 @@ namespace Pobumo
             var rect = button.GetComponent<RectTransform>();
             rect.SetParent(safeHud, false);
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
-            rect.anchoredPosition = new Vector2(0, 74);
+            rect.anchoredPosition = new Vector2(0, 84);
             rect.sizeDelta = new Vector2(240, 54);
             button.GetComponent<Image>().color = new Color32(247, 190, 255, 255);
             actionText.transform.SetParent(rect, false);
@@ -387,6 +395,64 @@ namespace Pobumo
                     Refresh(armed ? "Tap a candy to set off BOOM." : "BOOM is ready.");
                 }
             });
+            BuildCredits(overlay.transform);
+            LayoutScreen();
+        }
+
+        void BuildCredits(Transform overlay)
+        {
+            var cream = new Color32(255, 231, 171, 255);
+            var ink = new Color32(28, 15, 50, 255);
+            creditsButton = CreditsControl(safeHud, "Credits", new Vector2(1, 0),
+                new Vector2(-72, 26), new Vector2(120, 50), cream, ink);
+            creditsButton.onClick.AddListener(() => SetCreditsVisible(true));
+
+            creditsScreen = new GameObject("Credits screen", typeof(RectTransform), typeof(Image));
+            var screen = creditsScreen.GetComponent<RectTransform>();
+            screen.SetParent(overlay, false);
+            screen.anchorMin = Vector2.zero;
+            screen.anchorMax = Vector2.one;
+            screen.offsetMin = screen.offsetMax = Vector2.zero;
+            creditsScreen.GetComponent<Image>().color = ink;
+
+            safeCredits = new GameObject("Credits safe area", typeof(RectTransform)).GetComponent<RectTransform>();
+            safeCredits.SetParent(screen, false);
+            Label("Credits", 54, cream, .5f, 148, 72, safeCredits);
+            Label("Max Miller", 35, Color.white, .5f, 58, 48, safeCredits);
+            Label("Bill Hua", 35, Color.white, .5f, 9, 48, safeCredits);
+            Label("© 2027", 23, cream, .5f, -48, 38, safeCredits);
+            creditsBackButton = CreditsControl(safeCredits, "Back", new Vector2(.5f, .5f),
+                new Vector2(0, -133), new Vector2(204, 60), cream, ink);
+            creditsBackButton.onClick.AddListener(() => SetCreditsVisible(false));
+            creditsScreen.SetActive(false);
+        }
+
+        Button CreditsControl(RectTransform parent, string title, Vector2 anchor, Vector2 position,
+            Vector2 size, Color fill, Color ink)
+        {
+            var control = new GameObject(title + " button", typeof(RectTransform), typeof(Image), typeof(Button));
+            var rect = control.GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            var image = control.GetComponent<Image>();
+            image.color = fill;
+            var button = control.GetComponent<Button>();
+            button.targetGraphic = image;
+            var label = Label(title, 22, ink, .5f, 0, size.y, rect);
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+            return button;
+        }
+
+        void SetCreditsVisible(bool visible)
+        {
+            CancelGesture();
+            safeHud.gameObject.SetActive(!visible);
+            creditsScreen.SetActive(visible);
+            (visible ? creditsBackButton : creditsButton).Select();
         }
 
         void LayoutScreen()
@@ -398,9 +464,9 @@ namespace Pobumo
             screenHeight = Screen.height;
             safeArea = next;
             CancelGesture();
-            safeHud.anchorMin = new Vector2(safeArea.xMin / Screen.width, safeArea.yMin / Screen.height);
-            safeHud.anchorMax = new Vector2(safeArea.xMax / Screen.width, safeArea.yMax / Screen.height);
-            safeHud.offsetMin = safeHud.offsetMax = Vector2.zero;
+            safeCredits.anchorMin = safeHud.anchorMin = new Vector2(safeArea.xMin / Screen.width, safeArea.yMin / Screen.height);
+            safeCredits.anchorMax = safeHud.anchorMax = new Vector2(safeArea.xMax / Screen.width, safeArea.yMax / Screen.height);
+            safeCredits.offsetMin = safeCredits.offsetMax = safeHud.offsetMin = safeHud.offsetMax = Vector2.zero;
 
             // The canvas scales against screen height. Reserve the same header and footer
             // in pixels before fitting the whole board backing into the remaining space.
@@ -418,10 +484,11 @@ namespace Pobumo
             swipeThreshold = Mathf.Max(8f, cellPixels * .25f);
         }
 
-        Text Label(string value, int fontSize, Color color, float anchor, float offset, float height)
+        Text Label(string value, int fontSize, Color color, float anchor, float offset, float height,
+            Transform parent = null)
         {
             var label = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
-            label.transform.SetParent(safeHud, false);
+            label.transform.SetParent(parent ?? safeHud, false);
             label.rectTransform.anchorMin = new Vector2(0, anchor);
             label.rectTransform.anchorMax = new Vector2(1, anchor);
             label.rectTransform.anchoredPosition = new Vector2(0, offset);

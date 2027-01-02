@@ -81,9 +81,30 @@ namespace Pobumo
 
         public List<int> Matches()
         {
+            // Every run of three or more contains at least one consecutive triple.
+            // Mark horizontal and vertical triples, then emit each matching cell only
+            // once, in the original row-major order. The scratch space is stack-only.
+            Span<bool> matched = stackalloc bool[CellCount];
+            matched.Clear();
+            for (int y = 0; y < Height; y++)
+            for (int x = 2; x < Width; x++)
+            {
+                int cell = Index(x, y), candy = cells[cell];
+                if (candy != Empty && cells[cell - 1] == candy && cells[cell - 2] == candy)
+                    matched[cell] = matched[cell - 1] = matched[cell - 2] = true;
+            }
+
+            for (int y = 2; y < Height; y++)
+            for (int x = 0; x < Width; x++)
+            {
+                int cell = Index(x, y), candy = cells[cell];
+                if (candy != Empty && cells[cell - Width] == candy && cells[cell - 2 * Width] == candy)
+                    matched[cell] = matched[cell - Width] = matched[cell - 2 * Width] = true;
+            }
+
             var result = new List<int>();
             for (int cell = 0; cell < CellCount; cell++)
-                if (InLine(cell))
+                if (matched[cell])
                     result.Add(cell);
             return result;
         }
@@ -103,6 +124,9 @@ namespace Pobumo
 
         public List<int> Burst(int center)
         {
+            if (center < 0 || center >= CellCount)
+                throw new ArgumentOutOfRangeException(nameof(center));
+
             int x = center % Width, y = center / Width;
             var result = new List<int>(9);
             for (int row = Math.Max(0, y - 1); row <= Math.Min(Height - 1, y + 1); row++)
@@ -113,6 +137,15 @@ namespace Pobumo
 
         public List<Fall> ClearAndRefill(List<int> cleared)
         {
+            if (cleared == null)
+                throw new ArgumentNullException(nameof(cleared));
+
+            // Validate the entire batch before touching the board. Even when an invalid
+            // index follows valid ones, a rejected clear must leave the replay state intact.
+            foreach (int cell in cleared)
+                if (cell < 0 || cell >= CellCount)
+                    throw new ArgumentOutOfRangeException(nameof(cleared), cell, "Clear index is outside the board.");
+
             foreach (int cell in cleared)
                 cells[cell] = Empty;
 

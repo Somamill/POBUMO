@@ -40,7 +40,8 @@ namespace Pobumo
         int screenWidth, screenHeight;
         float swipeThreshold;
         Vector2 startPosition;
-        int pressed = -1, activeFinger = -1, score, moves, charge;
+        readonly TouchOwnership touchOwner = new TouchOwnership();
+        int pressed = -1, score, moves, charge;
         bool busy, armed;
         bool Done => moves == 0 || score >= ScoreGoal;
 
@@ -72,25 +73,47 @@ namespace Pobumo
                 return;
             }
 
-            if (Input.touchCount > 0)
+            int touchCount = Input.touchCount;
+            bool ownerPresent = false;
+            if (touchOwner.HasOwner)
             {
-                for (int i = 0; i < Input.touchCount; i++)
+                for (int i = 0; i < touchCount; i++)
+                {
+                    Touch sample = Input.GetTouch(i);
+                    if (touchOwner.IsContinuation(sample.fingerId, sample.phase == TouchPhase.Began))
+                    {
+                        ownerPresent = true;
+                        break;
+                    }
+                }
+            }
+            TouchFrame frame = touchOwner.BeginFrame(touchCount > 0, ownerPresent);
+            if (frame == TouchFrame.Cancel)
+            {
+                CancelGesture();
+                return; // Do not process another touch or synthesized mouse release.
+            }
+            if (frame == TouchFrame.Touch)
+            {
+                for (int i = 0; i < touchCount; i++)
                 {
                     Touch touch = Input.GetTouch(i);
-                    if (touch.phase == TouchPhase.Began && activeFinger == -1 &&
-                        !EventSystem.current.IsPointerOverGameObject(touch.fingerId))
-                    {
-                        activeFinger = touch.fingerId;
+                    if (touch.phase == TouchPhase.Began && !touchOwner.HasOwner &&
+                        !EventSystem.current.IsPointerOverGameObject(touch.fingerId) &&
+                        touchOwner.TryCapture(touch.fingerId))
                         Begin(touch.position);
-                    }
-                    if (touch.fingerId != activeFinger)
+                    if (!touchOwner.Owns(touch.fingerId))
                         continue;
                     if (touch.phase == TouchPhase.Ended)
-                        End(touch.position);
-                    if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
                     {
-                        pressed = -1;
-                        activeFinger = -1;
+                        End(touch.position);
+                        CancelGesture();
+                        return; // A second finger cannot inherit a released press.
+                    }
+                    if (touch.phase == TouchPhase.Canceled)
+                    {
+                        CancelGesture();
+                        return;
                     }
                 }
                 return;
@@ -117,11 +140,12 @@ namespace Pobumo
         void CancelGesture()
         {
             pressed = -1;
-            activeFinger = -1;
+            touchOwner.Clear();
         }
 
         void Begin(Vector2 pointer)
         {
+            pressed = -1;
             if (busy || Done)
                 return;
             startPosition = pointer;

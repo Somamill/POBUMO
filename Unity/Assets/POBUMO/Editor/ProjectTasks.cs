@@ -57,7 +57,7 @@ namespace Pobumo.Editor
             ConfigureAppIcons();
             PlayerSettings.productName = "POBUMO";
             PlayerSettings.companyName = "Somamill";
-            PlayerSettings.bundleVersion = "0.1.0";
+            // Version and per-platform build numbers belong to the selected release, not setup.
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, BundleId);
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, BundleId);
@@ -71,12 +71,15 @@ namespace Pobumo.Editor
 
         public static void Check()
         {
+            TouchOwnershipChecks.Run();
+            CheckReleaseIdentity();
             var samples = new int[Board.CellCount];
             for (int seed = 0; seed < 100; seed++)
             {
                 var board = new Board(seed);
                 var copy = new Board(seed);
                 Require(board.HasMove() && board.Matches().Count == 0, $"Invalid opening board at seed {seed}.");
+                CheckMatchScan(board);
                 for (int i = 0; i < Board.CellCount; i++)
                 {
                     samples[i] = board.At(i);
@@ -96,22 +99,131 @@ namespace Pobumo.Editor
                         board.TrySwap(i, i + Board.Width, out matched);
                 }
                 Require(matched != null && matched.Count >= 3, "A board with a legal move could not score.");
-                board.ClearAndRefill(matched);
-                for (int i = 0; i < Board.CellCount; i++)
-                    Require(board.At(i) >= 0 && board.At(i) < Board.Types, "Gravity left an invalid tile.");
+                int wave = 0;
+                while (matched.Count > 0)
+                {
+                    Require(++wave <= 100, "Unexpectedly long test cascade.");
+                    CheckMatchScan(board);
+                    board.ClearAndRefill(matched);
+                    for (int i = 0; i < Board.CellCount; i++)
+                        Require(board.At(i) >= 0 && board.At(i) < Board.Types, "Gravity left an invalid tile.");
+                    matched = board.Matches();
+                }
+                CheckMatchScan(board);
             }
 
             var burst = new Board(42);
             Require(burst.Burst(0).Count == 4 && burst.Burst(Board.Index(3, 3)).Count == 9,
                 "BOOM area was incorrect.");
+            CheckRejectedClear();
             Require(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null, "Board scene did not import.");
-            Debug.Log("POBUMO_OK check: 100 seeded boards, swaps, matches, gravity, BOOM, scene import");
+            Debug.Log("POBUMO_OK check: 100 seeded boards, swaps, match scan, cascade, BOOM, rejected clears, scene import");
+        }
+
+        // Independent per-cell reference, checking that long runs and crossings are
+        // emitted once, in exactly the same order as the original match scan.
+        static void CheckMatchScan(Board board)
+        {
+            var matched = board.Matches();
+            int cursor = 0;
+            for (int cell = 0; cell < Board.CellCount; cell++)
+            {
+                int x = cell % Board.Width, y = cell / Board.Width, candy = board.At(cell);
+                if (candy == Board.Empty)
+                    continue;
+                int horizontal = 1, vertical = 1;
+                for (int i = x - 1; board.At(i, y) == candy; i--) horizontal++;
+                for (int i = x + 1; board.At(i, y) == candy; i++) horizontal++;
+                for (int i = y - 1; board.At(x, i) == candy; i--) vertical++;
+                for (int i = y + 1; board.At(x, i) == candy; i++) vertical++;
+                if (horizontal >= 3 || vertical >= 3)
+                {
+                    Require(cursor < matched.Count && matched[cursor] == cell, "Match scan omitted, duplicated or reordered a cell.");
+                    cursor++;
+                }
+            }
+            Require(cursor == matched.Count, "Match scan produced an unexpected cell.");
+        }
+
+        static void CheckRejectedClear()
+        {
+            var board = new Board(42);
+            var copy = new Board(42);
+            RequireThrows<ArgumentOutOfRangeException>(() => board.Burst(-1), "Negative BOOM center was accepted.");
+            RequireThrows<ArgumentOutOfRangeException>(() => board.Burst(Board.CellCount), "Out-of-range BOOM center was accepted.");
+            RequireThrows<ArgumentNullException>(() => board.ClearAndRefill(null), "Null clear was accepted.");
+            RequireThrows<ArgumentOutOfRangeException>(() => board.ClearAndRefill(new List<int> { 0, Board.CellCount }),
+                "Out-of-range clear index was accepted.");
+            RequireThrows<ArgumentOutOfRangeException>(() => board.ClearAndRefill(new List<int> { Board.CellCount - 1, -1 }),
+                "Negative clear index was accepted.");
+            for (int i = 0; i < Board.CellCount; i++)
+                Require(board.At(i) == copy.At(i), "Rejected clear changed a board cell.");
+
+            Require(board.ClearAndRefill(new List<int>()).Count == 0, "Empty clear produced falls.");
+            var falls = board.ClearAndRefill(board.Burst(0));
+            var expected = copy.ClearAndRefill(copy.Burst(0));
+            Require(falls.Count == expected.Count, "Rejected clear changed the next refill.");
+            for (int i = 0; i < falls.Count; i++)
+                Require(falls[i].Column == expected[i].Column && falls[i].StartRow == expected[i].StartRow &&
+                        falls[i].EndRow == expected[i].EndRow && falls[i].Candy == expected[i].Candy,
+                    "Rejected clear changed seeded fall metadata.");
+            for (int i = 0; i < Board.CellCount; i++)
+                Require(board.At(i) == copy.At(i), "Rejected clear advanced the replay state.");
+        }
+
+        static void RequireThrows<T>(Action attempt, string message) where T : Exception
+        {
+            try { attempt(); }
+            catch (T) { return; }
+            throw new InvalidOperationException(message);
         }
 
         public static void BuildAndroid() => Build(BuildTarget.Android, "Build/Android/POBUMO.apk");
         public static void BuildIOS() => Build(BuildTarget.iOS, "Build/iOS");
 
-        static void Build(BuildTarget target, string path)
+        public static void BuildIOSRelease()
+        {
+            // These must come from the selected App Store Connect version/build plan.
+            ValidateReleaseIdentity(
+                Environment.GetEnvironmentVariable("POBUMO_EXPECTED_VERSION"),
+                Environment.GetEnvironmentVariable("POBUMO_EXPECTED_BUILD"),
+                PlayerSettings.bundleVersion,
+                PlayerSettings.iOS.buildNumber,
+                PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.iOS));
+            const string path = "Build/iOSRelease";
+            Require(!Directory.Exists(path) && !File.Exists(path),
+                "Use a fresh checkout or move the existing iOSRelease output aside; release exports never overwrite it.");
+            Build(BuildTarget.iOS, path, BuildOptions.None);
+        }
+
+        static void ValidateReleaseIdentity(string expectedVersion, string expectedBuild,
+            string actualVersion, string actualBuild, string actualBundle)
+        {
+            Require(!string.IsNullOrWhiteSpace(expectedVersion) && !string.IsNullOrWhiteSpace(expectedBuild),
+                "Set POBUMO_EXPECTED_VERSION and POBUMO_EXPECTED_BUILD from the approved release plan.");
+            Require(actualVersion == expectedVersion && actualBuild == expectedBuild,
+                "Unity Player Settings version/build do not match the approved release plan. Set them explicitly before export.");
+            Require(actualBundle == BundleId, "Unity iOS application identifier does not match POBUMO.");
+        }
+
+        static void CheckReleaseIdentity()
+        {
+            ValidateReleaseIdentity("9.8.7", "42", "9.8.7", "42", BundleId);
+            void Reject(string version, string build, string actualVersion, string actualBuild, string bundle)
+            {
+                bool rejected = false;
+                try { ValidateReleaseIdentity(version, build, actualVersion, actualBuild, bundle); }
+                catch (InvalidOperationException) { rejected = true; }
+                Require(rejected, "Release identity mismatch was accepted.");
+            }
+            Reject(null, "42", "9.8.7", "42", BundleId);
+            Reject("9.8.7", " ", "9.8.7", "42", BundleId);
+            Reject("9.8.7", "42", "9.8.6", "42", BundleId);
+            Reject("9.8.7", "42", "9.8.7", "41", BundleId);
+            Reject("9.8.7", "42", "9.8.7", "42", "example.invalid");
+        }
+
+        static void Build(BuildTarget target, string path, BuildOptions options = BuildOptions.Development)
         {
             Require(EditorUserBuildSettings.activeBuildTarget == target,
                 $"Start Unity with -buildTarget {target}.");
@@ -123,7 +235,7 @@ namespace Pobumo.Editor
                 scenes = new[] { ScenePath },
                 target = target,
                 locationPathName = path,
-                options = BuildOptions.Development
+                options = options
             });
             Require(result.summary.result == BuildResult.Succeeded,
                 $"{target} build ended with {result.summary.result} ({result.summary.totalErrors} errors).");

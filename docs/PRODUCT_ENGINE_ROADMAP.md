@@ -61,3 +61,7 @@ See [STORE_LISTING_AUDIT.md](STORE_LISTING_AUDIT.md) for current storefront evid
 Keep the distinctive existing mascot and game identity, readable board and color-independent piece shapes, one clear visible goal, reduced motion option and tactile noncoercive feedback. Verify exact shipped binary/levels and existing co-owner/audience constraints; no claims or ads based on mock panels. Native gameplay regression required, no source-wide restyling without evidence.
 
 Use shared original [Premium interface art direction](https://github.com/Somamill/dot-brand-kit/blob/46af44ba2fecce3c6058e474cfee1e0fb2fa5d57/docs/PREMIUM_INTERFACE_ART_DIRECTION.md) and [eight-screen concept board](https://github.com/Somamill/dot-brand-kit/blob/46af44ba2fecce3c6058e474cfee1e0fb2fa5d57/docs/PREMIUM_UI_CONCEPTS.html). These are design proposals, not actual app captures; preserve the app's own identity and token version. Work on a scoped native screen from current source, not a broad rewrite. Attach actual baseline/after native screenshot and tested interaction, locale, accessibility and performance evidence. No live Store changes. Existing task IDs unchanged.
+
+## Android product and distribution roadmap
+
+See [ANDROID_PRODUCT_ROADMAP.md](ANDROID_PRODUCT_ROADMAP.md) for current Android evidence, numbered target-specific quality tasks, premium original Material-aware design, native device/Play preparation and honest distribution gates. Existing task IDs remain authoritative; no Store/release authorization.

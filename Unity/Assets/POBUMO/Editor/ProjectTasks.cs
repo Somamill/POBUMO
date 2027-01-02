@@ -57,7 +57,7 @@ namespace Pobumo.Editor
             ConfigureAppIcons();
             PlayerSettings.productName = "POBUMO";
             PlayerSettings.companyName = "Somamill";
-            PlayerSettings.bundleVersion = "0.1.0";
+            // Version and per-platform build numbers belong to the selected release, not setup.
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, BundleId);
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, BundleId);
@@ -71,6 +71,7 @@ namespace Pobumo.Editor
 
         public static void Check()
         {
+            CheckReleaseIdentity();
             var samples = new int[Board.CellCount];
             for (int seed = 0; seed < 100; seed++)
             {
@@ -111,7 +112,49 @@ namespace Pobumo.Editor
         public static void BuildAndroid() => Build(BuildTarget.Android, "Build/Android/POBUMO.apk");
         public static void BuildIOS() => Build(BuildTarget.iOS, "Build/iOS");
 
-        static void Build(BuildTarget target, string path)
+        public static void BuildIOSRelease()
+        {
+            // These must come from the selected App Store Connect version/build plan.
+            ValidateReleaseIdentity(
+                Environment.GetEnvironmentVariable("POBUMO_EXPECTED_VERSION"),
+                Environment.GetEnvironmentVariable("POBUMO_EXPECTED_BUILD"),
+                PlayerSettings.bundleVersion,
+                PlayerSettings.iOS.buildNumber,
+                PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.iOS));
+            const string path = "Build/iOSRelease";
+            Require(!Directory.Exists(path) && !File.Exists(path),
+                "Use a fresh checkout or move the existing iOSRelease output aside; release exports never overwrite it.");
+            Build(BuildTarget.iOS, path, BuildOptions.None);
+        }
+
+        static void ValidateReleaseIdentity(string expectedVersion, string expectedBuild,
+            string actualVersion, string actualBuild, string actualBundle)
+        {
+            Require(!string.IsNullOrWhiteSpace(expectedVersion) && !string.IsNullOrWhiteSpace(expectedBuild),
+                "Set POBUMO_EXPECTED_VERSION and POBUMO_EXPECTED_BUILD from the approved release plan.");
+            Require(actualVersion == expectedVersion && actualBuild == expectedBuild,
+                "Unity Player Settings version/build do not match the approved release plan. Set them explicitly before export.");
+            Require(actualBundle == BundleId, "Unity iOS application identifier does not match POBUMO.");
+        }
+
+        static void CheckReleaseIdentity()
+        {
+            ValidateReleaseIdentity("9.8.7", "42", "9.8.7", "42", BundleId);
+            void Reject(string version, string build, string actualVersion, string actualBuild, string bundle)
+            {
+                bool rejected = false;
+                try { ValidateReleaseIdentity(version, build, actualVersion, actualBuild, bundle); }
+                catch (InvalidOperationException) { rejected = true; }
+                Require(rejected, "Release identity mismatch was accepted.");
+            }
+            Reject(null, "42", "9.8.7", "42", BundleId);
+            Reject("9.8.7", " ", "9.8.7", "42", BundleId);
+            Reject("9.8.7", "42", "9.8.6", "42", BundleId);
+            Reject("9.8.7", "42", "9.8.7", "41", BundleId);
+            Reject("9.8.7", "42", "9.8.7", "42", "example.invalid");
+        }
+
+        static void Build(BuildTarget target, string path, BuildOptions options = BuildOptions.Development)
         {
             Require(EditorUserBuildSettings.activeBuildTarget == target,
                 $"Start Unity with -buildTarget {target}.");
@@ -123,7 +166,7 @@ namespace Pobumo.Editor
                 scenes = new[] { ScenePath },
                 target = target,
                 locationPathName = path,
-                options = BuildOptions.Development
+                options = options
             });
             Require(result.summary.result == BuildResult.Succeeded,
                 $"{target} build ended with {result.summary.result} ({result.summary.totalErrors} errors).");

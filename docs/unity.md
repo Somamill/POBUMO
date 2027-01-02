@@ -24,3 +24,24 @@ Xcode handles iPhone signing and installation. Before store release, verify both
 During a cascade the board keeps cleared candy objects for reuse by shape and color. In the Unity Profiler, compare the first refill with later refills of the same kinds. Check that reused candies appear at full size above their column, including after BOOM, a reshuffle and Play Again. On a phone, start a swipe, background the app before lifting your finger, then return. The canceled gesture should leave the board alone and the next swipe should work.
 
 The board camera fits the full backing inside the screen safe area between the score and BOOM controls. On a portrait phone or in the Device Simulator, compare full and notched layouts. Verify that the outer cells stay visible, short swipes move one cell, and a resize cancels a held gesture. With BOOM armed, dragging away or releasing on another cell keeps the charge. A tap on the same cell fires it.
+
+## Local iOS release export (explicit identity)
+
+The public iOS version is 1.0 per the repository's December availability note. This source does not select a new release version or build number. Project setup no longer resets the marketing version to the prototype value `0.1.0`; it also leaves the iOS build number and Android version code untouched. Fresh Unity-generated settings are not evidence of a published build: configure the intended marketing version and build number in **Player Settings** after checking the existing App Store Connect record (including uniqueness), or reuse a verified local release configuration.
+
+Run `scripts/unity setup` and `scripts/unity check` first in a disposable, closed-editor checkout. Confirm the exact approved version/build in Player Settings. The normal `scripts/unity ios` remains a **development** export and must not be submitted. For a separate nondevelopment Xcode project export, provide the two exact expected values yourself (the placeholders are deliberately not valid release choices):
+
+```sh
+cd Unity
+export POBUMO_EXPECTED_VERSION='<approved-marketing-version>'
+export POBUMO_EXPECTED_BUILD='<approved-iOS-build-number>'
+editor="${POBUMO_UNITY_EDITOR:-/Applications/Unity/Hub/Editor/6000.3.29f1/Unity.app/Contents/MacOS/Unity}"
+"$editor" -batchmode -nographics -quit -projectPath "$PWD" -buildTarget iOS \
+  -executeMethod Pobumo.Editor.ProjectTasks.BuildIOSRelease -logFile "$PWD/Logs/pobumo/ios-release.log"
+```
+
+This method checks both explicitly supplied values against Unity's actual settings and the existing bundle identifier before starting a build. It does not set the version/build, query App Store Connect, create signing credentials or upload. It uses `BuildOptions.None` and refuses to overwrite an existing `Build/iOSRelease` output. Check successful process exit and `POBUMO_OK build` in the log; failure or an incomplete output must not be treated as a release.
+
+**Native acceptance gate:** with Unity 6000.3.29f1 + iOS module and licensed editor, capture actual settings, run Setup twice, confirm unchanged version/iOS build/Android code, run Check (includes matching and five mismatching release identities), then test missing and mismatching expected values through the actual release entry point (must reject before output), and one matching export to a fresh directory. Inspect generated Xcode project/build settings and the final signed archive's actual application bundle ID, `CFBundleShortVersionString` and `CFBundleVersion`; confirm Release/nondevelopment behavior, physical iPhone gameplay and approved signing. Do not submit until those match the approved App Store record. There is no native macOS Store build target declared here. Android remains development-only in this wrapper.
+
+Host verification: `python3 tests/check_release_identity.py` (source contracts only). Unity API references: [bundleVersion](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/PlayerSettings-bundleVersion.html), [iOS buildNumber](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/PlayerSettings.iOS-buildNumber.html), [BuildOptions](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/BuildOptions.html).
